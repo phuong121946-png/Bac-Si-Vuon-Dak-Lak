@@ -323,7 +323,7 @@
   <div class="app">
     <header>
       <h1>Bác Sĩ Vườn Đắk Lắk</h1>
-      <p>Chẩn đoán bệnh lá cà phê, phác đồ thuốc nhẹ/nặng, thời tiết & nhật ký</p>
+      <p>Chẩn đoán bệnh lá cà phê, phác đồ thuốc nhẹ/nặng, thời tiết &amp; nhật ký</p>
     </header>
 
     <div id="fatal-box"></div>
@@ -361,7 +361,7 @@
         <div id="cam-box" class="cam-box">
           <video id="cam-video" autoplay playsinline muted></video>
           <div class="row">
-            <button id="snap-btn" class="btn" type="button">📸 Chụp & Chẩn đoán</button>
+            <button id="snap-btn" class="btn" type="button">📸 Chụp &amp; Chẩn đoán</button>
             <button id="close-cam-btn" class="btn secondary" type="button">Đóng camera</button>
           </div>
         </div>
@@ -445,6 +445,7 @@
   <script>
     const MODEL_URL = "./model/model.json";
     const LOG_KEY = "bs_vuon_dak_lak_logs_v1";
+    const WEATHER_CACHE_KEY = "bs_vuon_dak_lak_weather_v1";
     const LABELS = [
       "Lá khỏe mạnh",
       "Rỉ sắt cà phê",
@@ -547,10 +548,14 @@
     }
 
     window.addEventListener("error", (e) => {
-      showFatal((e.message || "Lỗi không xác định") + " (dòng " + (e.lineno || "?") + ")");
+      const msg = e.message || "Lỗi không xác định";
+      if (msg.includes("zaloJSV2")) return;
+      showFatal(msg + " (dòng " + (e.lineno || "?") + ")");
     });
     window.addEventListener("unhandledrejection", (e) => {
-      showFatal(e.reason && e.reason.message ? e.reason.message : String(e.reason));
+      const msg = e.reason && e.reason.message ? e.reason.message : String(e.reason);
+      if (msg.includes("zaloJSV2")) return;
+      showFatal(msg);
     });
 
     document.querySelectorAll(".tab-btn").forEach((btn) => {
@@ -833,17 +838,44 @@
       };
     }
 
+    function renderWeatherView(info) {
+      const out = document.getElementById("weather-out");
+      const rainNum = Number(info.rain) || 0;
+      const adviceHtml = rainNum > 0
+        ? `<div class="weather-warn">🌧️ Đang có mưa (${rainNum} mm) — tạm hoãn phun thuốc để tránh rửa trôi.</div>`
+        : `<div class="weather-ok">✅ Hiện chưa có mưa — có thể đối chiếu gió &amp; nắng trước khi phun.</div>`;
+
+      out.innerHTML = `
+        <div>Nhiệt độ: <strong>${info.temp ?? "N/A"}°C</strong></div>
+        <div>Độ ẩm: <strong>${info.hum ?? "N/A"}%</strong></div>
+        <div>Lượng mưa hiện tại: <strong>${rainNum} mm</strong></div>
+        <div style="color:var(--muted); font-size:0.84rem; margin-top:4px;">Cập nhật: ${info.time || "Vừa xong"}${info.sourceNote || ""}</div>
+        ${adviceHtml}
+      `;
+    }
+
     async function loadWeather() {
       const out = document.getElementById("weather-out");
       out.textContent = "Đang tải dữ liệu Open-Meteo (Buôn Ma Thuột / Đắk Lắk)...";
+
+      const params = new URLSearchParams({
+        latitude: "12.6667",
+        longitude: "108.05",
+        current: "temperature_2m,relative_humidity_2m,precipitation",
+        hourly: "temperature_2m,relative_humidity_2m,precipitation",
+        timezone: "Asia/Bangkok"
+      });
+      const url = "https://api.open-meteo.com/v1/forecast?" + params.toString();
+
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 8000);
+
       try {
-        const url = "https://api.open-meteo.com/v1/forecast?latitude=12.6667&longitude=108.05¤t=temperature_2m,relative_humidity_2m,precipitation&hourly=temperature_2m,relative_humidity_2m,precipitation&timezone=Asia%2FBangkok";
-        const res = await fetch(url, { cache: "no-store" });
+        const res = await fetch(url, { cache: "no-store", signal: ctrl.signal });
         const data = await res.json();
 
         if (!res.ok || data.error) {
-          out.innerHTML = `<div class="weather-warn">API thời tiết báo lỗi: ${data.reason || "HTTP " + res.status}</div>`;
-          return;
+          throw new Error(data.reason || ("HTTP " + res.status));
         }
 
         const cur = data.current || {};
@@ -856,24 +888,29 @@
         const sourceNote = (cur.temperature_2m == null && hourlyFallback) ? " (dự phòng theo giờ gần nhất)" : "";
 
         if (temp == null && hum == null) {
-          out.innerHTML = `<div class="weather-warn">Open-Meteo chưa trả về nhiệt độ/độ ẩm lúc này, thử bấm cập nhật lại sau ít phút.</div>`;
-          return;
+          throw new Error("Thiếu dữ liệu nhiệt độ/độ ẩm");
         }
 
-        const rainNum = Number(rain) || 0;
-        const adviceHtml = rainNum > 0
-          ? `<div class="weather-warn">🌧️ Đang có mưa (${rainNum} mm) — tạm hoãn phun thuốc để tránh rửa trôi.</div>`
-          : `<div class="weather-ok">✅ Hiện chưa có mưa — có thể đối chiếu gió & nắng trước khi phun.</div>`;
-
-        out.innerHTML = `
-          <div>Nhiệt độ: <strong>${temp ?? "N/A"}°C</strong></div>
-          <div>Độ ẩm: <strong>${hum ?? "N/A"}%</strong></div>
-          <div>Lượng mưa hiện tại: <strong>${rainNum} mm</strong></div>
-          <div style="color:var(--muted); font-size:0.84rem; margin-top:4px;">Cập nhật: ${timeText || "Vừa xong"}${sourceNote}</div>
-          ${adviceHtml}
-        `;
+        const info = { temp, hum, rain, time: timeText, sourceNote };
+        localStorage.setItem(WEATHER_CACHE_KEY, JSON.stringify({ savedAt: Date.now(), info }));
+        renderWeatherView(info);
       } catch (err) {
-        out.innerHTML = `<div class="weather-warn">Không tải được thời tiết lúc này (${err && err.message ? err.message : "lỗi mạng"}).</div>`;
+        let cachedHtml = "";
+        try {
+          const cached = JSON.parse(localStorage.getItem(WEATHER_CACHE_KEY) || "null");
+          if (cached && cached.info) {
+            cachedHtml = `
+              <div style="margin-top:8px;">
+                <div>Nhiệt độ gần nhất: <strong>${cached.info.temp ?? "N/A"}°C</strong></div>
+                <div>Độ ẩm gần nhất: <strong>${cached.info.hum ?? "N/A"}%</strong></div>
+                <div style="color:var(--muted); font-size:0.84rem;">Lưu lúc: ${new Date(cached.savedAt).toLocaleString("vi-VN")}</div>
+              </div>
+            `;
+          }
+        } catch {}
+        out.innerHTML = `<div class="weather-warn">Không tải được thời tiết lúc này (${err && err.name === "AbortError" ? "quá 8s" : (err && err.message ? err.message : "lỗi mạng")}).</div>${cachedHtml}`;
+      } finally {
+        clearTimeout(timer);
       }
     }
 
