@@ -61,15 +61,60 @@
       font-size: 14px;
       padding: 8px 14px;
       border-radius: 10px;
-      margin-bottom: 14px;
+      margin-bottom: 16px;
     }
     .status-chip.warn { background: #fef5dc; color: #945b00; }
+
+    .upload-dropzone {
+      border: 2px dashed #7aa889;
+      background: #f5faf6;
+      border-radius: 18px;
+      padding: 26px 20px;
+      text-align: center;
+      transition: all 0.18s ease;
+      margin-bottom: 14px;
+    }
+    .upload-dropzone.dragover {
+      background: #e6f4ea;
+      border-color: #2f6f4e;
+      transform: scale(1.005);
+    }
+    .drop-title { font-size: 19px; font-weight: 800; color: #1d4d31; margin: 0 0 6px; }
+    .drop-sub { font-size: 14px; color: #4f6455; margin: 0 0 18px; }
+    .big-actions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      max-width: 680px;
+      margin: 0 auto;
+    }
+    @media (max-width: 640px) {
+      .big-actions { grid-template-columns: 1fr; }
+      .upload-dropzone { padding: 20px 14px; }
+    }
+    .btn-giant {
+      min-height: 62px;
+      border-radius: 14px;
+      font-size: 17px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      cursor: pointer;
+      border: 2px solid transparent;
+      padding: 12px 18px;
+    }
+    .btn-camera-giant { background: #2f6f4e; color: #fff; box-shadow: 0 6px 16px rgba(47, 111, 78, 0.22); }
+    .btn-upload-giant { background: #fff; color: #1d6338; border-color: #2f6f4e; }
+    .file-meta { margin-top: 14px; font-size: 14px; font-weight: 600; color: #364b3c; }
+
     .picker-row {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       gap: 10px;
-      margin-bottom: 14px;
+      margin-bottom: 16px;
     }
     .btn {
       border: 0;
@@ -84,45 +129,26 @@
     .btn-danger { background: #fdebe9; color: #b42318; }
     .preview-box {
       width: 100%;
-      max-width: 580px;
-      border-radius: 14px;
+      max-width: 680px;
+      border-radius: 16px;
       overflow: hidden;
       border: 1px solid #dce6dd;
       background: #f7faf8;
       display: none;
+      margin: 0 auto 12px;
     }
     .preview-box.show { display: block; }
-    .preview-box img {
-      width: 100%;
-      max-height: 360px;
-      object-fit: cover;
-      display: block;
-    }
-    .result-line {
-      margin-top: 14px;
-      font-size: 20px;
-      font-weight: 800;
-      color: #1c2b20;
-    }
-    .result-summary {
-      margin-top: 6px;
-      font-size: 14px;
-      color: #46584b;
-      max-width: 680px;
-    }
-    .result-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 12px;
-    }
-    .bars { margin-top: 14px; max-width: 580px; }
+    .preview-box img { width: 100%; max-height: 400px; object-fit: cover; display: block; }
+    .result-line { margin-top: 14px; font-size: 20px; font-weight: 800; color: #1c2b20; }
+    .result-summary { margin-top: 6px; font-size: 14px; color: #46584b; max-width: 680px; }
+    .result-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px; }
+    .save-status { font-size: 13px; font-weight: 700; color: #1d6338; }
+    .bars { margin-top: 14px; max-width: 680px; }
     .bar-row { margin-bottom: 8px; font-size: 13px; }
     .bar-top { display: flex; justify-content: space-between; margin-bottom: 3px; }
     .track { height: 7px; background: #edf2ed; border-radius: 999px; overflow: hidden; }
     .fill { height: 100%; background: #2f6f4e; }
 
-    /* Thanh điều hướng trượt cho màn nhỏ */
     .mobile-swipe-bar {
       display: none;
       align-items: center;
@@ -135,11 +161,7 @@
       background: #fff;
       border: 1px solid #dce6dd;
     }
-    .swipe-pills {
-      display: flex;
-      gap: 6px;
-      flex: 1;
-    }
+    .swipe-pills { display: flex; gap: 6px; flex: 1; }
     .swipe-pill {
       flex: 1;
       border: 1px solid #d5e2d8;
@@ -184,14 +206,8 @@
         -webkit-overflow-scrolling: touch;
       }
       .treatment-grid::-webkit-scrollbar { height: 6px; }
-      .treatment-grid::-webkit-scrollbar-thumb {
-        background: #b8cbbd;
-        border-radius: 999px;
-      }
-      .col-mild, .col-severe {
-        flex: 0 0 92%;
-        scroll-snap-align: start;
-      }
+      .treatment-grid::-webkit-scrollbar-thumb { background: #b8cbbd; border-radius: 999px; }
+      .col-mild, .col-severe { flex: 0 0 92%; scroll-snap-align: start; }
     }
     .col-mild, .col-severe {
       border-radius: 16px;
@@ -212,13 +228,7 @@
     }
     .col-mild .col-title { color: #1d6338; }
     .col-severe .col-title { color: #9a4f0a; }
-    .pill {
-      font-size: 12px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-weight: 700;
-      white-space: nowrap;
-    }
+    .pill { font-size: 12px; padding: 4px 10px; border-radius: 999px; font-weight: 700; white-space: nowrap; }
     .pill-mild { background: #e5f3ea; color: #1d6338; }
     .pill-sev { background: #fde8d2; color: #9a4f0a; }
     .info-box {
@@ -231,26 +241,10 @@
     }
     .info-box h4 { margin: 0 0 4px; font-size: 14px; color: #1c2b20; }
     .info-box p { margin: 0; font-size: 14px; color: #445549; }
-    .calc-box {
-      background: #fff;
-      border: 1px solid #dce6dd;
-      border-radius: 12px;
-      padding: 14px;
-    }
+    .calc-box { background: #fff; border: 1px solid #dce6dd; border-radius: 12px; padding: 14px; }
     .calc-box h4 { margin: 0 0 10px; font-size: 14px; }
-    .calc-inputs {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-    .calc-inputs label {
-      display: flex;
-      flex-direction: column;
-      font-size: 12px;
-      color: #4f6154;
-      gap: 4px;
-    }
+    .calc-inputs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+    .calc-inputs label { display: flex; flex-direction: column; font-size: 12px; color: #4f6154; gap: 4px; }
     .calc-inputs input {
       width: 100%;
       padding: 8px;
@@ -282,27 +276,39 @@
       gap: 12px;
       align-items: center;
     }
-    .meta-foot { font-size: 12px; color: #687a6d; margin-top: 10px; }
+    .log-actions { display: flex; align-items: center; gap: 8px; }
+    .meta-foot { font-size: 12px; color: #687a6d; margin-top: 6px; }
+    .weather-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .weather-days { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 10px; }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <div class="banner">🌿 Hỗ trợ chẩn đoán bệnh lá cà phê, theo dõi thời tiết & nhật ký vườn</div>
+    <div class="banner">🌿 Hỗ trợ chẩn đoán bệnh lá cà phê, theo dõi thời tiết &amp; nhật ký vườn</div>
 
     <div class="tabs">
       <button class="tab active" data-tab="diag" type="button">🔬 Chẩn đoán</button>
       <button class="tab" data-tab="weather" type="button">🌦️ Thời tiết</button>
-      <button class="tab" data-tab="log" type="button">📓 Nhật ký</button>
+      <button class="tab" data-tab="log" type="button">📓 Nhật ký (<span id="logCount">0</span>)</button>
     </div>
 
     <section id="tab-diag">
       <div class="card">
         <div id="modelChip" class="status-chip">🤖 Đang kiểm tra model...</div>
 
-        <div class="picker-row">
-          <input id="fileInput" type="file" accept="image/*" />
-          <button id="cameraBtn" class="btn btn-soft" type="button">📷 Chụp ảnh</button>
+        <div id="dropzone" class="upload-dropzone">
+          <div class="drop-title">📸 Chụp ảnh hoặc tải ảnh lá cà phê lên đây</div>
+          <div class="drop-sub">Kéo thả ảnh vào khung hoặc bấm 1 trong 2 nút lớn bên dưới (ưu tiên mặt dưới lá / vùng đốm bệnh)</div>
+          <div class="big-actions">
+            <button id="cameraBtn" class="btn-giant btn-camera-giant" type="button">📷 Chụp ảnh lá</button>
+            <button id="uploadBtn" class="btn-giant btn-upload-giant" type="button">📁 Tải tệp ảnh lên</button>
+          </div>
+          <div id="fileMeta" class="file-meta">Chưa chọn ảnh nào</div>
+          <input id="fileInput" type="file" accept="image/*" hidden />
           <input id="cameraInput" type="file" accept="image/*" capture="environment" hidden />
+        </div>
+
+        <div class="picker-row">
           <button id="demoBtn" class="btn btn-soft" type="button">▶️ Thử mẫu Demo</button>
           <button id="clearBtn" class="btn btn-danger" type="button">🗑️ Xóa ảnh</button>
         </div>
@@ -315,6 +321,8 @@
         <div id="resultSummary" class="result-summary hidden"></div>
         <div id="resultActions" class="result-actions hidden">
           <button id="saveLogBtn" class="btn btn-primary" type="button">💾 Lưu vào Nhật ký</button>
+          <button id="openLogBtn" class="btn btn-soft" type="button">📓 Xem Nhật ký</button>
+          <span id="saveStatus" class="save-status"></span>
         </div>
         <div id="bars" class="bars"></div>
         <div id="footMeta" class="meta-foot">Manifest: đang tải...</div>
@@ -375,22 +383,43 @@
         </div>
 
         <div class="notice-box">
-          <strong>🛡️ Lưu ý an toàn & pháp lý:</strong> Chỉ dùng thuốc BVTV nằm trong Danh mục được phép sử dụng tại Việt Nam, đối chiếu đúng nhãn và thời gian cách ly trước khi phun; không trộn lẫn nhiều loại thuốc lạ hoặc dùng thuốc cấm.
+          <strong>🛡️ Lưu ý an toàn &amp; pháp lý:</strong> Chỉ dùng thuốc BVTV nằm trong Danh mục được phép sử dụng tại Việt Nam, đối chiếu đúng nhãn và thời gian cách ly trước khi phun; không trộn lẫn nhiều loại thuốc lạ hoặc dùng thuốc cấm.
         </div>
       </div>
     </section>
 
     <section id="tab-weather" class="card hidden">
-      <h3 style="margin-top:0;">🌦️ Theo dõi thời tiết khu vực vườn</h3>
-      <p style="margin:0;color:#4f6154;line-height:1.6;">
-        Mùa mưa ẩm kéo dài (như Đắk Lắk / Tây Nguyên) làm tăng nhanh nguy cơ gỉ sắt, đốm mắt cua và thán thư. Ưu tiên phun vào sáng sớm hoặc chiều mát khi lá ráo sương và tránh trước mưa lớn.
-      </p>
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;">
+        <div>
+          <h3 style="margin:0;">🌦️ Thời tiết khu vực vườn</h3>
+          <div id="weatherLoc" class="meta-foot">Buôn Ma Thuột / Ea Kao, Đắk Lắk (12.67, 108.04)</div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          <select id="weatherPreset" style="padding:9px 12px;border-radius:10px;border:1px solid #c9d8cd;font-weight:600;">
+            <option value="12.6662,108.0382" selected>Buôn Ma Thuột / Đắk Lắk</option>
+            <option value="11.9404,108.4583">Đà Lạt / Lâm Đồng</option>
+            <option value="13.9833,108.0000">Pleiku / Gia Lai</option>
+          </select>
+          <button id="gpsWeatherBtn" class="btn btn-soft" type="button">📍 Dùng GPS</button>
+          <button id="refreshWeatherBtn" class="btn btn-primary" type="button">🔄 Cập nhật</button>
+        </div>
+      </div>
+
+      <div class="weather-grid">
+        <div class="info-box" style="margin-bottom:0;"><h4>🌡️ Nhiệt độ</h4><p id="wTemp">--°C</p></div>
+        <div class="info-box" style="margin-bottom:0;"><h4>💧 Độ ẩm</h4><p id="wHum">--%</p></div>
+        <div class="info-box" style="margin-bottom:0;"><h4>🌧️ Mưa hiện tại</h4><p id="wRain">-- mm</p></div>
+        <div class="info-box" style="margin-bottom:0;"><h4>💨 Gió</h4><p id="wWind">-- km/h</p></div>
+      </div>
+
+      <div id="weatherAdvice" class="notice-box" style="margin-top:0;margin-bottom:14px;">Đang chờ tải dữ liệu thời tiết...</div>
+      <div id="weatherDays" class="weather-days"></div>
     </section>
 
     <section id="tab-log" class="card hidden">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
         <h3 style="margin:0;">📓 Nhật ký chẩn đoán</h3>
-        <button id="clearLogBtn" class="btn btn-soft" type="button">🗑️ Xóa nhật ký</button>
+        <button id="clearLogBtn" class="btn btn-danger" type="button">🗑️ Xóa tất cả</button>
       </div>
       <div id="logList">Chưa có bản ghi nào.</div>
     </section>
@@ -409,12 +438,8 @@
     const PROTOCOLS = {
       "0_healthy": {
         summary: "Phiến lá xanh đều, không thấy ổ bào tử vàng cam hay vết cháy/đốm hoại tử rõ rệt.",
-        mildTitle: "🌿 Duy trì & phòng ngừa",
-        mildBadge: "Ổn định",
-        mildPillShort: "🌿 Nhẹ / Duy trì",
-        severeTitle: "🔥 Chủ động mùa mưa",
-        severeBadge: "Giữ tán",
-        severePillShort: "🔥 Cao điểm",
+        mildTitle: "🌿 Duy trì & phòng ngừa", mildBadge: "Ổn định", mildPillShort: "🌿 Nhẹ / Duy trì",
+        severeTitle: "🔥 Chủ động mùa mưa", severeBadge: "Giữ tán", severePillShort: "🔥 Cao điểm",
         mild: {
           drug: "Chưa cần thuốc đặc trị; ưu tiên NPK cân đối và phân hữu cơ hoai mục (có thể kết hợp nấm đối kháng Trichoderma cải tạo đất).",
           mix: "Bón gốc hoặc bón lá trung-vi lượng (Ca, Mg, Zn, Bo) đúng liều nhà sản xuất, không lạm dụng đạm.",
@@ -430,12 +455,8 @@
       },
       "1_rust": {
         summary: "Nghi ngờ ổ bào tử vàng cam mặt dưới lá; dễ rụng lá sớm nếu lan rộng.",
-        mildTitle: "🌿 Bệnh nhẹ",
-        mildBadge: "Mức nhẹ",
-        mildPillShort: "🌿 Bệnh nhẹ",
-        severeTitle: "🔥 Bệnh nặng",
-        severeBadge: "Ưu tiên",
-        severePillShort: "🔥 Bệnh nặng",
+        mildTitle: "🌿 Bệnh nhẹ", mildBadge: "Mức nhẹ", mildPillShort: "🌿 Bệnh nhẹ",
+        severeTitle: "🔥 Bệnh nặng", severeBadge: "Ưu tiên", severePillShort: "🔥 Bệnh nặng",
         mild: {
           drug: "Gốc đồng (Đồng hydroxide / Đồng oxychloride, ví dụ Norshield 86.2WG) hoặc Triazole liều thấp (Hexaconazole / Difenoconazole) đối chiếu nhãn.",
           mix: "Hòa tan thuốc trong 1–2 L nước trước, đổ vào bình 20L, khuấy đều; không trộn nhiều loại lạ.",
@@ -451,12 +472,8 @@
       },
       "2_cercospora": {
         summary: "Đốm tròn nâu có tâm xám/sáng dần và viền đậm; thường gặp ở vườn ươm, cây non hoặc nắng gắt.",
-        mildTitle: "🌿 Bệnh nhẹ",
-        mildBadge: "Mức nhẹ",
-        mildPillShort: "🌿 Bệnh nhẹ",
-        severeTitle: "🔥 Bệnh nặng",
-        severeBadge: "Ưu tiên",
-        severePillShort: "🔥 Bệnh nặng",
+        mildTitle: "🌿 Bệnh nhẹ", mildBadge: "Mức nhẹ", mildPillShort: "🌿 Bệnh nhẹ",
+        severeTitle: "🔥 Bệnh nặng", severeBadge: "Ưu tiên", severePillShort: "🔥 Bệnh nặng",
         mild: {
           drug: "Chế phẩm gốc đồng (Copper Hydroxide / Copper Oxychloride) hoặc Mancozeb liều nhẹ (đối chiếu phạm vi đăng ký trên nhãn).",
           mix: "Hòa tan kỹ với nước sạch trước khi đổ vào bình 20L, giữ khuấy đều khi phun.",
@@ -472,12 +489,8 @@
       },
       "3_phoma_anthracnose": {
         summary: "Vết cháy nâu sẫm/đen ở mép lá, chóp lá, cành non hoặc quả; dễ lan sau mưa kéo dài.",
-        mildTitle: "🌿 Bệnh nhẹ",
-        mildBadge: "Mức nhẹ",
-        mildPillShort: "🌿 Bệnh nhẹ",
-        severeTitle: "🔥 Bệnh nặng",
-        severeBadge: "Ưu tiên",
-        severePillShort: "🔥 Bệnh nặng",
+        mildTitle: "🌿 Bệnh nhẹ", mildBadge: "Mức nhẹ", mildPillShort: "🌿 Bệnh nhẹ",
+        severeTitle: "🔥 Bệnh nặng", severeBadge: "Ưu tiên", severePillShort: "🔥 Bệnh nặng",
         mild: {
           drug: "Chế phẩm gốc đồng (như Norshield 86.2WG) hoặc thuốc trừ nấm tiếp xúc/lưu dẫn nhẹ đăng ký cho thán thư/cà phê.",
           mix: "Hòa loãng trước khi châm đủ bình 20L; khơi thông rãnh thoát nước quanh vườn.",
@@ -496,11 +509,15 @@
     let tfModel = null;
     let tfInputSize = 224;
     let lastPrediction = null;
+    let weatherLoaded = false;
     const STORAGE_KEY = "bsv_daklak_logs_v1";
 
     const chip = document.getElementById("modelChip");
     const footMeta = document.getElementById("footMeta");
+    const dropzone = document.getElementById("dropzone");
+    const fileMeta = document.getElementById("fileMeta");
     const fileInput = document.getElementById("fileInput");
+    const uploadBtn = document.getElementById("uploadBtn");
     const cameraBtn = document.getElementById("cameraBtn");
     const cameraInput = document.getElementById("cameraInput");
     const demoBtn = document.getElementById("demoBtn");
@@ -511,6 +528,8 @@
     const resultSummary = document.getElementById("resultSummary");
     const resultActions = document.getElementById("resultActions");
     const saveLogBtn = document.getElementById("saveLogBtn");
+    const openLogBtn = document.getElementById("openLogBtn");
+    const saveStatus = document.getElementById("saveStatus");
     const bars = document.getElementById("bars");
     const treatmentSection = document.getElementById("treatmentSection");
     const treatmentGrid = document.getElementById("treatmentGrid");
@@ -523,7 +542,24 @@
     const canvas = document.getElementById("canvas");
     const ctx = canvas.getContext("2d", { willReadFrequently: true });
 
-    let activeCol = 0; // 0: nhẹ, 1: nặng
+    let activeCol = 0;
+
+    function switchTab(target) {
+      document.querySelectorAll(".tab").forEach((b) => b.classList.toggle("active", b.dataset.tab === target));
+      ["diag", "weather", "log"].forEach((id) => {
+        document.getElementById("tab-" + id).classList.toggle("hidden", id !== target);
+      });
+      if (target === "log") renderLogs();
+      if (target === "weather" && !weatherLoaded) {
+        const { lat, lon, label } = getSelectedCoords();
+        loadWeather(lat, lon, label);
+      }
+    }
+
+    document.querySelectorAll(".tab").forEach((btn) => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+    openLogBtn.addEventListener("click", () => switchTab("log"));
 
     function setActiveCol(idx, smooth = true) {
       activeCol = idx === 1 ? 1 : 0;
@@ -540,26 +576,13 @@
 
     treatmentGrid.addEventListener("scroll", () => {
       const mid = treatmentGrid.scrollLeft + treatmentGrid.clientWidth * 0.5;
-      const severeStart = colSevere.offsetLeft;
-      const nextIdx = mid >= severeStart ? 1 : 0;
+      const nextIdx = mid >= colSevere.offsetLeft ? 1 : 0;
       if (nextIdx !== activeCol) {
         activeCol = nextIdx;
         swipeMildBtn.classList.toggle("active", activeCol === 0);
         swipeSevereBtn.classList.toggle("active", activeCol === 1);
       }
     }, { passive: true });
-
-    document.querySelectorAll(".tab").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".tab").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        const target = btn.dataset.tab;
-        ["diag", "weather", "log"].forEach((id) => {
-          document.getElementById("tab-" + id).classList.toggle("hidden", id !== target);
-        });
-        if (target === "log") renderLogs();
-      });
-    });
 
     function updateCalc(prefix) {
       const trees = Math.max(1, Number(document.getElementById(prefix + "Trees").value) || 1);
@@ -579,6 +602,72 @@
         document.getElementById(p + f).addEventListener("input", () => updateCalc(p));
       });
       updateCalc(p);
+    });
+
+    function getLogs() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function setLogs(items) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items.slice(0, 50)));
+      updateLogCount();
+    }
+
+    function updateLogCount() {
+      document.getElementById("logCount").textContent = String(getLogs().length);
+    }
+
+    function renderLogs() {
+      const logs = getLogs();
+      updateLogCount();
+      const box = document.getElementById("logList");
+      if (!logs.length) {
+        box.textContent = "Chưa có bản ghi nào.";
+        return;
+      }
+      box.innerHTML = logs.map((item, idx) => `
+        <div class="log-item">
+          <div>
+            <strong>${item.label}</strong> (${item.conf}%)
+            <div class="meta-foot">${item.fileName} • ${item.trees} cây • Nhẹ ${item.mildDose} / Nặng ${item.severeDose} ml/g</div>
+          </div>
+          <div class="log-actions">
+            <span class="meta-foot">${item.time}</span>
+            <button class="btn btn-soft" type="button" onclick="deleteLog(${idx})">Xóa</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    window.deleteLog = function(idx) {
+      const logs = getLogs();
+      logs.splice(idx, 1);
+      setLogs(logs);
+      renderLogs();
+    };
+
+    saveLogBtn.addEventListener("click", () => {
+      if (!lastPrediction) return;
+      const entry = {
+        ...lastPrediction,
+        trees: Math.max(1, Number(document.getElementById("mildTrees").value) || 100),
+        mildDose: Math.max(0, Number(document.getElementById("mildDose").value) || 0),
+        severeDose: Math.max(0, Number(document.getElementById("severeDose").value) || 0),
+        time: new Date().toLocaleString("vi-VN")
+      };
+      const logs = getLogs();
+      logs.unshift(entry);
+      setLogs(logs);
+      saveStatus.textContent = "Đã lưu vào Nhật ký.";
+    });
+
+    document.getElementById("clearLogBtn").addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_KEY);
+      renderLogs();
     });
 
     async function loadModel() {
@@ -623,8 +712,7 @@
       const { data } = octx.getImageData(0, 0, size, size);
 
       let total = 0, green = 0, rust = 0, dark = 0, pale = 0;
-      const grid = 7;
-      const cell = Math.floor(size / grid);
+      const grid = 7, cell = Math.floor(size / grid);
       let lesionCells = 0, rustCells = 0;
 
       for (let gy = 0; gy < grid; gy++) {
@@ -637,11 +725,8 @@
               const lum = (r + g + b) / 3;
               if (lum < 18) continue;
               total++; cTot++;
-              if (r > 130 && g > 65 && g < 190 && b < 100 && r > g * 1.12) {
-                rust++; cRust++;
-              } else if (g > r + 10 && g > b + 6 && lum > 55) {
-                green++;
-              }
+              if (r > 130 && g > 65 && g < 190 && b < 100 && r > g * 1.12) { rust++; cRust++; }
+              else if (g > r + 10 && g > b + 6 && lum > 55) { green++; }
               if (lum < 72 && r >= b * 0.88) { dark++; cDark++; }
               if (lum > 165 && Math.abs(r - g) < 28) { pale++; cPale++; }
             }
@@ -652,7 +737,6 @@
           }
         }
       }
-
       total = Math.max(total, 1);
       const lesionRatio = lesionCells / (grid * grid);
       const raw = [
@@ -693,6 +777,7 @@
 
       resultLine.textContent = `Kết quả: ${top.label} (độ tin cậy ${(top.prob * 100).toFixed(1)}%)`;
       resultSummary.textContent = proto.summary;
+      saveStatus.textContent = "";
       resultLine.classList.remove("hidden");
       resultSummary.classList.remove("hidden");
       resultActions.classList.remove("hidden");
@@ -731,16 +816,13 @@
       treatmentSection.classList.remove("hidden");
       setActiveCol(0, false);
 
-      lastPrediction = {
-        fileName,
-        label: top.label,
-        conf: (top.prob * 100).toFixed(1),
-        time: new Date().toLocaleString("vi-VN")
-      };
+      lastPrediction = { fileName, label: top.label, conf: (top.prob * 100).toFixed(1) };
     }
 
     function handleFile(file) {
       if (!file) return;
+      const kb = (file.size / 1024).toFixed(0);
+      fileMeta.textContent = `Đã chọn: ${file.name} (${kb} KB)`;
       const url = URL.createObjectURL(file);
       preview.onload = async () => {
         previewBox.classList.add("show");
@@ -750,9 +832,21 @@
       preview.src = url;
     }
 
-    fileInput.addEventListener("change", (e) => handleFile(e.target.files?.[0]));
+    uploadBtn.addEventListener("click", () => fileInput.click());
     cameraBtn.addEventListener("click", () => cameraInput.click());
+    fileInput.addEventListener("change", (e) => handleFile(e.target.files?.[0]));
     cameraInput.addEventListener("change", (e) => handleFile(e.target.files?.[0]));
+
+    ["dragenter", "dragover"].forEach((evt) => {
+      dropzone.addEventListener(evt, (e) => { e.preventDefault(); dropzone.classList.add("dragover"); });
+    });
+    ["dragleave", "drop"].forEach((evt) => {
+      dropzone.addEventListener(evt, (e) => { e.preventDefault(); dropzone.classList.remove("dragover"); });
+    });
+    dropzone.addEventListener("drop", (e) => {
+      const f = e.dataTransfer?.files?.[0];
+      if (f && f.type.startsWith("image/")) handleFile(f);
+    });
 
     demoBtn.addEventListener("click", () => {
       const c = document.createElement("canvas");
@@ -765,6 +859,7 @@
         g.arc(55 + (i * 37) % 220, 42 + (i * 29) % 120, 10 + (i % 12), 0, Math.PI * 2);
         g.fill();
       }
+      fileMeta.textContent = "Đang dùng ảnh mẫu: mau_gi_sat_demo.png";
       preview.onload = () => {
         previewBox.classList.add("show");
         predictImage(preview, "mau_gi_sat_demo.png");
@@ -775,6 +870,8 @@
     clearBtn.addEventListener("click", () => {
       fileInput.value = "";
       cameraInput.value = "";
+      fileMeta.textContent = "Chưa chọn ảnh nào";
+      saveStatus.textContent = "";
       preview.removeAttribute("src");
       previewBox.classList.remove("show");
       resultLine.classList.add("hidden");
@@ -785,34 +882,75 @@
       lastPrediction = null;
     });
 
-    saveLogBtn.addEventListener("click", () => {
-      if (!lastPrediction) return;
-      const logs = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-      logs.unshift(lastPrediction);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(logs.slice(0, 50)));
-      alert("Đã lưu vào Nhật ký.");
-    });
+    async function loadWeather(lat = 12.6662, lon = 108.0382, label = "Buôn Ma Thuột / Ea Kao, Đắk Lắk") {
+      const locEl = document.getElementById("weatherLoc");
+      const advEl = document.getElementById("weatherAdvice");
+      const daysEl = document.getElementById("weatherDays");
+      locEl.textContent = `${label} (${Number(lat).toFixed(2)}, ${Number(lon).toFixed(2)})`;
+      advEl.textContent = "⏳ Đang lấy dữ liệu từ Open-Meteo...";
 
-    document.getElementById("clearLogBtn").addEventListener("click", () => {
-      localStorage.removeItem(STORAGE_KEY);
-      renderLogs();
-    });
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,precipitation,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FBangkok&forecast_days=3`;
+      try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        const cur = data.current || {};
+        const d = data.daily || {};
 
-    function renderLogs() {
-      const logs = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-      const box = document.getElementById("logList");
-      if (!logs.length) {
-        box.textContent = "Chưa có bản ghi nào.";
-        return;
+        document.getElementById("wTemp").textContent = cur.temperature_2m != null ? `${cur.temperature_2m}°C` : "--";
+        document.getElementById("wHum").textContent = cur.relative_humidity_2m != null ? `${cur.relative_humidity_2m}%` : "--";
+        document.getElementById("wRain").textContent = cur.precipitation != null ? `${cur.precipitation} mm` : "--";
+        document.getElementById("wWind").textContent = cur.wind_speed_10m != null ? `${cur.wind_speed_10m} km/h` : "--";
+
+        const rainProb0 = d.precipitation_probability_max?.[0] ?? 0;
+        const hum = cur.relative_humidity_2m ?? 0;
+        if (rainProb0 >= 60 || (cur.precipitation ?? 0) > 0.5) {
+          advEl.innerHTML = `<strong>⚠️ Nguy cơ mưa cao (${rainProb0}%):</strong> Hạn chế phun thuốc ngay lúc này để tránh rửa trôi; chú ý thoát nước và theo dõi rỉ sắt/thán thư.`;
+        } else if (hum >= 85) {
+          advEl.innerHTML = `<strong>💧 Độ ẩm cao (${hum}%):</strong> Dễ phát sinh nấm lá; nếu cần phun, ưu tiên sáng sớm khi lá ráo sương và dùng chất bám dính đúng nhãn.`;
+        } else {
+          advEl.innerHTML = `<strong>✅ Khá thuận lợi:</strong> Xác suất mưa hôm nay ${rainProb0}%. Có thể phun vào sáng sớm hoặc chiều mát nếu vườn có dấu hiệu bệnh.`;
+        }
+
+        daysEl.innerHTML = (d.time || []).map((date, i) => `
+          <div class="info-box" style="margin-bottom:0;">
+            <h4>📅 ${date}</h4>
+            <p>Cao/Thấp: <strong>${d.temperature_2m_max?.[i]}°</strong> / ${d.temperature_2m_min?.[i]}°C</p>
+            <p>Xác suất mưa: <strong>${d.precipitation_probability_max?.[i] ?? 0}%</strong></p>
+          </div>
+        `).join("");
+        weatherLoaded = true;
+      } catch (err) {
+        advEl.innerHTML = `<strong>⚠️ Không tải được thời tiết:</strong> ${err.message}. Kiểm tra mạng hoặc thử bấm Cập nhật lại.`;
       }
-      box.innerHTML = logs.map((item) => `
-        <div class="log-item">
-          <div><strong>${item.label}</strong> (${item.conf}%)<div class="meta-foot">${item.fileName}</div></div>
-          <div class="meta-foot">${item.time}</div>
-        </div>
-      `).join("");
     }
 
+    function getSelectedCoords() {
+      const [lat, lon] = document.getElementById("weatherPreset").value.split(",").map(Number);
+      const label = document.getElementById("weatherPreset").selectedOptions[0].textContent;
+      return { lat, lon, label };
+    }
+
+    document.getElementById("refreshWeatherBtn").addEventListener("click", () => {
+      const { lat, lon, label } = getSelectedCoords();
+      loadWeather(lat, lon, label);
+    });
+    document.getElementById("weatherPreset").addEventListener("change", () => {
+      const { lat, lon, label } = getSelectedCoords();
+      loadWeather(lat, lon, label);
+    });
+    document.getElementById("gpsWeatherBtn").addEventListener("click", () => {
+      if (!navigator.geolocation) return;
+      navigator.geolocation.getCurrentPosition(
+        (pos) => loadWeather(pos.coords.latitude, pos.coords.longitude, "Vị trí GPS của bạn"),
+        () => {
+          const { lat, lon, label } = getSelectedCoords();
+          loadWeather(lat, lon, label);
+        }
+      );
+    });
+
+    updateLogCount();
     loadModel();
   </script>
 </body>
