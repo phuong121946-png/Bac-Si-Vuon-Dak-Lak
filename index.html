@@ -49,15 +49,24 @@
     .uda-badge {
       display: inline-flex;
       align-items: center;
+      gap: 8px;
       background: #ffffff;
       border: 1px solid rgba(255, 255, 255, 0.85);
-      padding: 8px 16px;
+      padding: 5px 13px 5px 6px;
       border-radius: 999px;
       box-shadow: 0 6px 16px rgba(15, 42, 27, 0.18);
       color: var(--green-dark);
       font-weight: 800;
-      font-size: 15px;
+      font-size: 14px;
       white-space: nowrap;
+    }
+    .uda-emblem {
+      width: 30px;
+      height: 30px;
+      object-fit: contain;
+      border-radius: 50%;
+      display: block;
+      flex: 0 0 auto;
     }
 
     .card {
@@ -115,7 +124,16 @@
     .picker-card.dragover,
     .picker-cards.dragover .picker-library { background: #dff7ec; border-color: #059669; }
     .file-meta { margin-top: 12px; font-size: 13px; font-weight: 600; color: #364b3c; }
-    .ai-status { margin-top: 6px; font-size: 13px; font-weight: 700; color: var(--green-dark); }
+    .ai-row {
+      margin-top: 6px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--green-dark);
+    }
     .sub-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px; }
 
     .btn {
@@ -126,6 +144,7 @@
       font-size: 14px;
       cursor: pointer;
     }
+    .btn-sm { padding: 6px 11px; font-size: 12px; border-radius: 8px; }
     .btn-primary { background: var(--green); color: #fff; }
     .btn-soft { background: #e6f0e8; color: var(--green-dark); }
     .btn-danger { background: var(--danger-soft); color: var(--danger); }
@@ -172,7 +191,8 @@
       gap: 18px;
     }
     @media (max-width: 800px) {
-      .uda-badge { padding: 7px 14px; font-size: 14px; }
+      .uda-badge { padding: 5px 12px 5px 6px; font-size: 13px; }
+      .uda-emblem { width: 28px; height: 28px; }
       .picker-cards { grid-template-columns: 1fr; }
       .picker-card { min-height: 128px; }
       .treatment-grid {
@@ -286,7 +306,10 @@
         <h1 class="hero-title">🌿 Bác Sĩ Vườn Đắk Lắk</h1>
         <p class="hero-sub">Chẩn đoán bệnh lá cà phê, theo dõi thời tiết & nhật ký vườn</p>
       </div>
-      <div class="uda-badge" aria-label="UDA Đông Á">UDA Đông Á</div>
+      <div class="uda-badge" aria-label="UDA Đông Á">
+        <img class="uda-emblem" src="logo.jpg" alt="Logo UDA Đông Á" />
+        <span>UDA Đông Á</span>
+      </div>
     </header>
 
     <div class="card">
@@ -310,7 +333,10 @@
       </div>
 
       <div id="fileMeta" class="file-meta">📄 Chưa chọn ảnh nào</div>
-      <div id="aiStatus" class="ai-status">🤖 AI: Đang kiểm tra mô hình model/model.json...</div>
+      <div class="ai-row">
+        <span id="aiStatus">🤖 AI: Đang kiểm tra mô hình model/model.json...</span>
+        <button id="retryAiBtn" class="btn btn-soft btn-sm" type="button">↻ Thử lại AI</button>
+      </div>
       <input id="fileInput" type="file" accept="image/*" hidden />
       <input id="cameraInput" type="file" accept="image/*" capture="environment" hidden />
 
@@ -651,6 +677,7 @@
 
     async function loadModel() {
       const url = "model/model.json?v=" + Date.now();
+      aiStatus.textContent = "🤖 AI: Đang kiểm tra mô hình model/model.json...";
       try {
         const res = await fetch(url, { cache: "no-store" });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -669,10 +696,12 @@
         }
         modelError = "";
         aiStatus.textContent = `🤖 AI: Sẵn sàng (${tfInputSize}x${tfInputSize})`;
+        return true;
       } catch (err) {
         tfModel = null;
         modelError = err?.message || "Không tải được model/model.json";
         aiStatus.textContent = `⚠️ AI dự phòng RGB: ${modelError}`;
+        return false;
       }
     }
 
@@ -828,6 +857,13 @@
       appendMsg("bot", `Đã nhận diện ${top.label} qua ${source}. Bạn có thể hỏi thêm về cách pha hoặc thời điểm phun.`);
       switchTask("diag");
     }
+
+    document.getElementById("retryAiBtn").addEventListener("click", async () => {
+      const ok = await loadModel();
+      if (ok && preview.getAttribute("src") && previewBox.classList.contains("show")) {
+        await predictImage(preview, lastPrediction?.fileName || "anh_vuon.jpg");
+      }
+    });
 
     document.getElementById("chatForm").addEventListener("submit", (e) => {
       e.preventDefault();
