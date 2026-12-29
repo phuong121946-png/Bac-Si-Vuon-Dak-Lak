@@ -807,8 +807,11 @@
         probs = heuristicProbs(img);
       }
 
-      const ranked = CLASSES.map((c, i) => ({ ...c, prob: probs[i] ?? 0 })).sort((a, b) => b.prob - a.prob);
-      const top = ranked[0];
+      let bestIdx = 0;
+      for (let i = 1; i < CLASSES.length; i++) {
+        if ((probs[i] ?? 0) > (probs[bestIdx] ?? 0)) bestIdx = i;
+      }
+      const top = CLASSES[bestIdx];
       const proto = PROTOCOLS[top.key] || PROTOCOLS["1_rust"];
 
       resultLine.textContent = `Kết quả: ${top.label}`;
