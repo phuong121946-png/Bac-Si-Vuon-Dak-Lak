@@ -15,8 +15,10 @@
       --brand-soft: #e7f3eb;
       --warn-bg: #fef6e0;
       --warn-tx: #965e00;
+      --warn-line: #e5b84b;
       --danger-bg: #fdecea;
       --danger-tx: #b42318;
+      --danger-line: #e07a72;
     }
     * { box-sizing: border-box; }
     body {
@@ -34,8 +36,24 @@
       padding: 22px;
       box-shadow: 0 8px 24px rgba(20, 45, 28, 0.05);
     }
+    .head-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
     h1 { margin: 0 0 6px; font-size: 24px; color: var(--brand); }
     .sub { margin: 0 0 18px; color: var(--muted); font-size: 14px; line-height: 1.45; }
+    .status-pill {
+      font-size: 12px;
+      color: var(--muted);
+      background: #f3f7f4;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 5px 11px;
+      white-space: nowrap;
+    }
     .upload-box {
       display: flex;
       gap: 12px;
@@ -51,19 +69,22 @@
       color: #fff;
       border: 0;
       border-radius: 10px;
-      padding: 10px 16px;
+      padding: 9px 15px;
       font-weight: 600;
       cursor: pointer;
     }
     .btn.secondary { background: #e8efe9; color: var(--brand); }
     .grid {
       display: grid;
-      grid-template-columns: 280px 1fr;
+      grid-template-columns: 260px 1fr;
       gap: 20px;
       margin-top: 20px;
       align-items: start;
     }
-    @media (max-width: 720px) { .grid { grid-template-columns: 1fr; } }
+    .grid.no-img { grid-template-columns: 1fr; }
+    @media (max-width: 720px) { .grid, .grid.no-img { grid-template-columns: 1fr; } }
+    .preview-wrap { display: none; }
+    .preview-wrap.show { display: block; }
     .preview {
       width: 100%;
       aspect-ratio: 1 / 1;
@@ -71,6 +92,7 @@
       border-radius: 12px;
       border: 1px solid var(--line);
       background: #eef3ee;
+      display: block;
     }
     .badge {
       display: inline-flex;
@@ -92,36 +114,58 @@
     .fill { height: 100%; width: 0%; background: var(--brand); transition: width 0.25s ease; }
     .detail-box {
       border: 1px solid var(--line);
+      border-left: 4px solid var(--brand);
       border-radius: 12px;
       padding: 14px 16px;
       background: #fbfdfb;
       line-height: 1.55;
       font-size: 14px;
     }
+    .detail-box.warn {
+      background: #fffdf6;
+      border-color: #f3dfb0;
+      border-left-color: var(--warn-line);
+    }
+    .detail-box.danger {
+      background: #fff9f8;
+      border-color: #f4c7c3;
+      border-left-color: var(--danger-line);
+    }
     .detail-box h3 { margin: 0 0 6px; font-size: 15px; color: var(--brand); }
+    .detail-box.warn h3 { color: var(--warn-tx); }
+    .detail-box.danger h3 { color: var(--danger-tx); }
     .detail-box ul { margin: 6px 0 12px; padding-left: 18px; }
     .detail-box li { margin-bottom: 4px; }
-    .status { margin-top: 14px; font-size: 12px; color: var(--muted); }
+    details.tech {
+      margin-top: 14px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    details.tech summary { cursor: pointer; user-select: none; }
   </style>
 </head>
 <body>
   <div class="wrap">
     <div class="card">
-      <h1>Bác Sĩ Vườn Đắk Lắk</h1>
-      <p class="sub">
-        Hệ thống chẩn đoán nhanh lá cà phê 4 nhóm: <strong>Lá khỏe</strong>, <strong>Gỉ sắt (Rust)</strong>,
-        <strong>Đốm mắt cua (Cercospora)</strong>, <strong>Thán thư / Phoma</strong>.
-      </p>
+      <div class="head-row">
+        <div>
+          <h1>Bác Sĩ Vườn Đắk Lắk</h1>
+          <p class="sub">
+            Chẩn đoán nhanh lá cà phê 4 nhóm: <strong>Lá khỏe</strong>, <strong>Gỉ sắt (Rust)</strong>,
+            <strong>Đốm mắt cua (Cercospora)</strong>, <strong>Thán thư / Phoma</strong>.
+          </p>
+        </div>
+        <div id="statusPill" class="status-pill">Đang kiểm tra model...</div>
+      </div>
 
       <div class="upload-box">
         <input id="fileInput" type="file" accept="image/*" />
-        <button id="clearBtn" class="btn secondary" type="button">Xóa ảnh</button>
+        <button id="clearBtn" class="btn secondary" type="button" style="display:none;">Xóa ảnh</button>
       </div>
 
-      <div class="grid">
-        <div>
-          <img id="preview" class="preview" alt="Ảnh lá cà phê xem trước" />
-          <div id="status" class="status">Đang kiểm tra manifest model/model.json...</div>
+      <div id="grid" class="grid no-img">
+        <div id="previewWrap" class="preview-wrap">
+          <img id="preview" class="preview" alt="Ảnh lá cà phê đã tải lên" />
         </div>
 
         <div>
@@ -132,6 +176,11 @@
             <h3>Hướng dẫn chẩn đoán & xử lý</h3>
             <p style="margin:0;">Tải 1 ảnh lá cà phê (ưu tiên chụp rõ mặt dưới hoặc vùng có đốm bệnh) để xem triệu chứng và phác đồ xử lý chi tiết.</p>
           </div>
+
+          <details class="tech">
+            <summary>Chi tiết model</summary>
+            <div id="techInfo" style="margin-top:6px;">Đang tải thông tin manifest...</div>
+          </details>
         </div>
       </div>
     </div>
@@ -143,7 +192,7 @@
     const DIAGNOSIS = {
       "0_healthy": {
         name: "Lá khỏe mạnh (Healthy)",
-        level: "badge",
+        level: "",
         summary: "Phiến lá xanh đều, ít đốm hoại tử, gân lá rõ, chưa thấy ổ bào tử nấm.",
         signs: [
           "Màu xanh đồng đều, bề mặt phẳng, ít rách hoặc cháy mép.",
@@ -156,7 +205,7 @@
       },
       "1_rust": {
         name: "Bệnh gỉ sắt (Coffee Leaf Rust)",
-        level: "badge danger",
+        level: "danger",
         summary: "Xuất hiện các ổ bột mịn màu vàng cam/gỉ sắt ở mặt dưới lá, dễ rụng lá hàng loạt nếu không can thiệp sớm.",
         signs: [
           "Đốm vàng nhạt chuyển sang ổ bột vàng cam (urediniospore) ở mặt dưới lá.",
@@ -170,7 +219,7 @@
       },
       "2_cercospora": {
         name: "Đốm mắt cua (Cercospora)",
-        level: "badge warn",
+        level: "warn",
         summary: "Đốm tròn màu nâu xám có viền sẫm và tâm sáng dần, thường bùng phát khi vườn thiếu đạm hoặc nắng gắt.",
         signs: [
           "Vết đốm tròn nhỏ có tâm xám trắng hoặc nâu nhạt, viền đậm rõ rệt.",
@@ -183,7 +232,7 @@
       },
       "3_phoma_anthracnose": {
         name: "Thán thư / Phoma",
-        level: "badge warn",
+        level: "warn",
         summary: "Vết cháy nâu đen lan từ chóp hoặc mép lá, thường tăng mạnh sau mưa kéo dài hoặc gió lạnh.",
         signs: [
           "Mảng hoại tử nâu sẫm đến đen ở mép/chóp lá, có thể kèm vòng đồng tâm mờ.",
@@ -201,8 +250,11 @@
 
     const fileInput = document.getElementById("fileInput");
     const clearBtn = document.getElementById("clearBtn");
+    const gridEl = document.getElementById("grid");
+    const previewWrap = document.getElementById("previewWrap");
     const preview = document.getElementById("preview");
-    const statusEl = document.getElementById("status");
+    const statusPill = document.getElementById("statusPill");
+    const techInfo = document.getElementById("techInfo");
     const badgeEl = document.getElementById("badge");
     const barsEl = document.getElementById("bars");
     const detailEl = document.getElementById("detail");
@@ -226,9 +278,11 @@
             shardInfo = len ? `${shard} (${(Number(len) / 1048576).toFixed(2)} MB)` : shard;
           }
         } catch (_) {}
-        statusEl.textContent = `Manifest OK (${manifest.format || "custom"}) • Trọng số: ${shardInfo}`;
+        statusPill.textContent = "Manifest OK";
+        techInfo.textContent = `Format: ${manifest.format || "custom"} • Shard: ${shardInfo}`;
       } catch (err) {
-        statusEl.textContent = `Chưa đọc được model/model.json (${err.message}) — đang dùng bộ phân tích ảnh dự phòng.`;
+        statusPill.textContent = "Chế độ dự phòng";
+        techInfo.textContent = `Không đọc được model/model.json (${err.message}).`;
       }
     }
 
@@ -270,8 +324,10 @@
       const top = results[0];
       const info = DIAGNOSIS[top.key];
 
-      badgeEl.className = info.level;
+      badgeEl.className = info.level ? `badge ${info.level}` : "badge";
       badgeEl.textContent = `${info.name} • ${(top.prob * 100).toFixed(1)}%`;
+
+      detailEl.className = info.level ? `detail-box ${info.level}` : "detail-box";
 
       barsEl.innerHTML = results.map((item) => {
         const pct = (item.prob * 100).toFixed(1);
@@ -299,6 +355,9 @@
       if (!file) return;
       const url = URL.createObjectURL(file);
       preview.onload = () => {
+        previewWrap.classList.add("show");
+        gridEl.classList.remove("no-img");
+        clearBtn.style.display = "inline-block";
         predictFromImage(preview);
         URL.revokeObjectURL(url);
       };
@@ -308,8 +367,12 @@
     clearBtn.addEventListener("click", () => {
       fileInput.value = "";
       preview.removeAttribute("src");
+      previewWrap.classList.remove("show");
+      gridEl.classList.add("no-img");
+      clearBtn.style.display = "none";
       badgeEl.className = "badge";
       badgeEl.textContent = "Chờ tải ảnh";
+      detailEl.className = "detail-box";
       barsEl.innerHTML = "";
       detailEl.innerHTML = `
         <h3>Hướng dẫn chẩn đoán & xử lý</h3>
