@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Bác Sĩ Vườn Đắk Lắk</title>
+  <title>Bác Sĩ Vườn Đắk Lắk — UDA Đông Á</title>
   <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.20.0/dist/tf.min.js"></script>
   <style>
     :root {
@@ -21,7 +21,6 @@
       --danger: #b42318;
     }
     * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
     body {
       margin: 0;
       padding: 18px 14px 64px;
@@ -30,62 +29,41 @@
       color: var(--ink);
     }
     .wrap { max-width: 1000px; margin: 0 auto; }
-    .banner {
-      background: var(--green);
+
+    /* Khung tiêu đề to + UDA Đông Á */
+    .hero-banner {
+      background: linear-gradient(135deg, #245c3f, #357c57);
       color: #fff;
-      padding: 15px 20px;
-      border-radius: 14px;
-      font-size: 16px;
-      font-weight: 700;
-      margin-bottom: 14px;
-    }
-    .tabs {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 10px;
+      padding: 24px 26px;
+      border-radius: 20px;
+      box-shadow: 0 12px 28px rgba(28, 69, 46, 0.16);
       margin-bottom: 16px;
-      position: sticky;
-      top: 8px;
-      z-index: 20;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
     }
-    .tab {
-      min-height: 46px;
-      border: 1px solid #cfe0d3;
-      background: var(--card);
-      color: var(--green-dark);
-      padding: 10px 12px;
-      border-radius: 12px;
+    .hero-title { margin: 0; font-size: 28px; font-weight: 900; letter-spacing: -0.02em; }
+    .hero-sub { margin: 6px 0 0; font-size: 15px; opacity: 0.94; font-weight: 500; }
+    .uda-badge {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      padding: 10px 16px;
+      border-radius: 14px;
       font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-      box-shadow: 0 4px 12px rgba(22, 47, 30, 0.06);
+      font-weight: 800;
+      white-space: nowrap;
     }
-    .tab.active {
-      background: var(--green);
-      color: #fff;
-      border-color: var(--green);
-    }
+
     .card {
       background: var(--card);
       border: 1px solid var(--line);
-      border-radius: 16px;
-      padding: 20px;
+      border-radius: 18px;
+      padding: 22px;
       box-shadow: 0 8px 24px rgba(22, 47, 30, 0.05);
       margin-bottom: 16px;
     }
-    .status-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: var(--green-soft);
-      color: var(--green-dark);
-      font-weight: 700;
-      font-size: 13px;
-      padding: 8px 14px;
-      border-radius: 10px;
-      margin-bottom: 16px;
-    }
-    .status-chip.warn { background: #fef5dc; color: #8c5300; }
 
     .picker-head {
       display: flex;
@@ -105,7 +83,6 @@
       font-size: 14px;
       font-weight: 700;
       cursor: pointer;
-      white-space: nowrap;
     }
     .picker-cards {
       display: grid;
@@ -161,7 +138,7 @@
     .preview-box.show { display: block; }
     .preview-box img { width: 100%; max-height: 380px; object-fit: cover; display: block; }
 
-    .result-line { margin-top: 16px; font-size: 20px; font-weight: 800; }
+    .result-line { margin-top: 16px; font-size: 21px; font-weight: 800; }
     .result-summary { margin-top: 6px; font-size: 14px; color: var(--muted); max-width: 720px; }
     .save-status { font-size: 13px; font-weight: 700; color: var(--green-dark); }
 
@@ -170,6 +147,26 @@
     .bar-top { display: flex; justify-content: space-between; margin-bottom: 3px; }
     .track { height: 7px; background: #edf2ed; border-radius: 999px; overflow: hidden; }
     .fill { height: 100%; background: var(--green); }
+
+    /* 3 tác vụ nằm dưới */
+    .bottom-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin: 18px 0 14px;
+    }
+    .task-tab {
+      min-height: 52px;
+      border: 1px solid #cfe0d3;
+      background: var(--card);
+      color: var(--green-dark);
+      padding: 12px 14px;
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .task-tab.active { background: var(--green); color: #fff; border-color: var(--green); }
 
     .mobile-swipe-bar {
       display: none;
@@ -273,6 +270,22 @@
     }
     .calc-out { font-size: 13px; font-weight: 700; color: var(--green-dark); }
 
+    /* Chatbox chỉ hiện sau khi có kết quả chẩn đoán */
+    .chatbox { margin-top: 16px; border: 1px solid var(--line); border-radius: 16px; padding: 16px; background: #fafdfb; }
+    .chatbox h3 { margin: 0 0 10px; font-size: 17px; }
+    .chat-log { max-height: 260px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+    .msg { padding: 10px 13px; border-radius: 12px; font-size: 14px; line-height: 1.45; max-width: 88%; }
+    .msg.bot { background: var(--green-soft); color: var(--green-dark); align-self: flex-start; }
+    .msg.user { background: var(--green); color: #fff; align-self: flex-end; }
+    .chat-form { display: flex; gap: 8px; }
+    .chat-form input {
+      flex: 1;
+      padding: 11px 13px;
+      border-radius: 10px;
+      border: 1px solid #c9d8cd;
+      font-size: 14px;
+    }
+
     .notice-box {
       margin-top: 14px;
       padding: 12px 16px;
@@ -298,63 +311,67 @@
       flex-wrap: wrap;
     }
     .log-actions { display: flex; align-items: center; gap: 8px; }
-    .meta-foot { font-size: 12px; color: #687a6d; margin-top: 8px; }
+    .meta-foot { font-size: 12px; color: #687a6d; margin-top: 6px; }
     .hidden { display: none; }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <div class="banner">🌿 Bác Sĩ Vườn Đắk Lắk — Chẩn đoán bệnh lá cà phê, thời tiết & nhật ký</div>
+    <header class="hero-banner">
+      <div>
+        <h1 class="hero-title">🌿 Bác Sĩ Vườn Đắk Lắk</h1>
+        <p class="hero-sub">Chẩn đoán bệnh lá cà phê, theo dõi thời tiết & nhật ký vườn</p>
+      </div>
+      <div class="uda-badge">🏛️ UDA Đông Á</div>
+    </header>
 
-    <div class="tabs">
-      <button class="tab active" data-target="sec-diag" type="button">🔬 Chẩn đoán</button>
-      <button class="tab" data-target="sec-weather" type="button">🌦️ Thời tiết</button>
-      <button class="tab" data-target="sec-log" type="button">📓 Nhật ký (<span id="logCount">0</span>)</button>
-    </div>
-
-    <section id="sec-diag">
-      <div class="card">
-        <div id="modelChip" class="status-chip">🤖 Đang kiểm tra model...</div>
-
-        <div class="picker-head">
-          <h3 class="picker-title">🌿 Chụp hoặc chọn ảnh cây bệnh</h3>
-          <button id="demoBtn" class="btn-demo" type="button">▶️ Thử mẫu Demo</button>
-        </div>
-
-        <div id="pickerDropWrap" class="picker-cards">
-          <button id="cameraBtn" class="picker-card picker-camera" type="button">
-            <span class="picker-icon" aria-hidden="true">📷</span>
-            <span class="picker-label">Chụp ảnh ngay</span>
-            <span class="picker-hint">🍃 Ưu tiên mặt dưới lá</span>
-          </button>
-
-          <button id="uploadBtn" class="picker-card picker-library" type="button">
-            <span class="picker-icon" aria-hidden="true">🖼️</span>
-            <span class="picker-label">Chọn từ thư viện</span>
-            <span class="picker-hint">📥 Hoặc kéo thả ảnh vào đây</span>
-          </button>
-        </div>
-
-        <div id="fileMeta" class="file-meta">📄 Chưa chọn ảnh nào</div>
-        <input id="fileInput" type="file" accept="image/*" hidden />
-        <input id="cameraInput" type="file" accept="image/*" capture="environment" hidden />
-
-        <div class="sub-actions">
-          <button id="saveLogBtn" class="btn btn-primary" type="button">💾 Lưu vào Nhật ký</button>
-          <button id="clearBtn" class="btn btn-danger" type="button">🗑️ Xóa ảnh</button>
-          <span id="saveStatus" class="save-status"></span>
-        </div>
-
-        <div id="previewBox" class="preview-box">
-          <img id="preview" alt="Ảnh lá cà phê" />
-        </div>
-
-        <div id="resultLine" class="result-line hidden"></div>
-        <div id="resultSummary" class="result-summary hidden"></div>
-        <div id="bars" class="bars"></div>
-        <div id="footMeta" class="meta-foot">Manifest: đang tải...</div>
+    <div class="card">
+      <div class="picker-head">
+        <h2 class="picker-title">📸 Chụp hoặc chọn ảnh cây bệnh</h2>
+        <button id="demoBtn" class="btn-demo" type="button">▶️ Thử mẫu Demo</button>
       </div>
 
+      <div id="pickerDropWrap" class="picker-cards">
+        <button id="cameraBtn" class="picker-card picker-camera" type="button">
+          <span class="picker-icon" aria-hidden="true">📷</span>
+          <span class="picker-label">Chụp ảnh ngay</span>
+          <span class="picker-hint">🍃 Ưu tiên mặt dưới lá</span>
+        </button>
+
+        <button id="uploadBtn" class="picker-card picker-library" type="button">
+          <span class="picker-icon" aria-hidden="true">🖼️</span>
+          <span class="picker-label">Chọn từ thư viện</span>
+          <span class="picker-hint">📥 Hoặc kéo thả ảnh vào đây</span>
+        </button>
+      </div>
+
+      <div id="fileMeta" class="file-meta">📄 Chưa chọn ảnh nào</div>
+      <input id="fileInput" type="file" accept="image/*" hidden />
+      <input id="cameraInput" type="file" accept="image/*" capture="environment" hidden />
+
+      <div class="sub-actions">
+        <button id="saveLogBtn" class="btn btn-primary" type="button">💾 Lưu vào Nhật ký</button>
+        <button id="exportJsonBtn" class="btn btn-soft" type="button">📤 Xuất JSON</button>
+        <button id="clearBtn" class="btn btn-danger" type="button">🗑️ Xóa ảnh</button>
+        <span id="saveStatus" class="save-status"></span>
+      </div>
+
+      <div id="previewBox" class="preview-box">
+        <img id="preview" alt="Ảnh lá cà phê" />
+      </div>
+
+      <div id="resultLine" class="result-line hidden"></div>
+      <div id="resultSummary" class="result-summary hidden"></div>
+      <div id="bars" class="bars"></div>
+    </div>
+
+    <nav class="bottom-tabs" aria-label="Chọn tác vụ">
+      <button class="task-tab active" data-task="diag" type="button">🔬 Chẩn đoán</button>
+      <button class="task-tab" data-task="weather" type="button">🌦️ Thời tiết</button>
+      <button class="task-tab" data-task="log" type="button">📓 Nhật ký (<span id="logCount">0</span>)</button>
+    </nav>
+
+    <section id="task-diag">
       <div id="treatmentSection" class="hidden">
         <div class="mobile-swipe-bar" aria-label="Điều hướng 2 cột phác đồ trên màn hình nhỏ">
           <div class="swipe-pills">
@@ -409,17 +426,30 @@
           </div>
         </div>
 
-        <div class="notice-box">
-          <strong>🛡️ Lưu ý an toàn & pháp lý:</strong> Chỉ sử dụng thuốc BVTV trong Danh mục được phép dùng tại Việt Nam, kiểm tra đúng phạm vi đăng ký trên nhãn và thời gian cách ly; không dùng thuốc cấm hoặc tự ý phối trộn nhiều loại lạ.
+        <div id="diagChatbox" class="chatbox">
+          <h3>💬 Hỏi nhanh sau chẩn đoán</h3>
+          <div id="chatLog" class="chat-log"></div>
+          <form id="chatForm" class="chat-form">
+            <input id="chatInput" type="text" placeholder="Hỏi cách pha, thời gian cách ly, đổi thuốc..." autocomplete="off" />
+            <button class="btn btn-primary" type="submit">Gửi</button>
+          </form>
         </div>
+
+        <div class="notice-box">
+          <strong>🛡️ Lưu ý an toàn & pháp lý:</strong> Chỉ dùng thuốc BVTV trong Danh mục được phép sử dụng tại Việt Nam, đối chiếu đúng nhãn và thời gian cách ly trước khi phun; không dùng thuốc cấm hoặc tự ý phối trộn nhiều loại lạ.
+        </div>
+      </div>
+
+      <div id="emptyDiagHint" class="card">
+        <p style="margin:0;color:var(--muted);">Tải ảnh lá cà phê hoặc bấm <strong>Thử mẫu Demo</strong> ở trên để xem kết quả chẩn đoán, phác đồ 2 cột và chatbox hỏi đáp.</p>
       </div>
     </section>
 
-    <section id="sec-weather" class="card">
+    <section id="task-weather" class="card hidden">
       <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;">
         <div>
           <h3 style="margin:0;">🌦️ Thời tiết khu vực vườn</h3>
-          <div id="weatherLoc" class="meta-foot" style="margin-top:2px;">Ea Kao / Buôn Ma Thuột, Đắk Lắk (12.67, 108.04)</div>
+          <div id="weatherLoc" class="meta-foot">Ea Kao / Buôn Ma Thuột, Đắk Lắk (12.67, 108.04)</div>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:8px;">
           <select id="weatherPreset" style="padding:9px 12px;border-radius:10px;border:1px solid #c9d8cd;font-weight:600;">
@@ -439,11 +469,11 @@
         <div class="info-box" style="margin-bottom:0;"><h4>💨 Gió</h4><p id="wWind">-- km/h</p></div>
       </div>
 
-      <div id="weatherAdvice" class="notice-box" style="margin-top:0;margin-bottom:14px;">Đang tải dữ liệu thời tiết...</div>
+      <div id="weatherAdvice" class="notice-box" style="margin-top:0;margin-bottom:14px;">Đang chờ tải dữ liệu thời tiết...</div>
       <div id="weatherDays" class="weather-days"></div>
     </section>
 
-    <section id="sec-log" class="card">
+    <section id="task-log" class="card hidden">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
         <h3 style="margin:0;">📓 Nhật ký chẩn đoán</h3>
         <button id="clearLogBtn" class="btn btn-danger" type="button">🗑️ Xóa tất cả</button>
@@ -537,10 +567,9 @@
     let tfModel = null;
     let tfInputSize = 224;
     let lastPrediction = null;
+    let weatherLoaded = false;
     let activeCol = 0;
 
-    const chip = document.getElementById("modelChip");
-    const footMeta = document.getElementById("footMeta");
     const pickerDropWrap = document.getElementById("pickerDropWrap");
     const pickerCards = document.querySelectorAll(".picker-card");
     const fileMeta = document.getElementById("fileMeta");
@@ -553,25 +582,27 @@
     const saveStatus = document.getElementById("saveStatus");
     const bars = document.getElementById("bars");
     const treatmentSection = document.getElementById("treatmentSection");
+    const emptyDiagHint = document.getElementById("emptyDiagHint");
     const treatmentGrid = document.getElementById("treatmentGrid");
     const colMild = document.getElementById("colMild");
     const colSevere = document.getElementById("colSevere");
     const swipeMildBtn = document.getElementById("swipeMildBtn");
     const swipeSevereBtn = document.getElementById("swipeSevereBtn");
+    const chatLog = document.getElementById("chatLog");
     const canvas = document.getElementById("canvas");
-    const ctx = canvas.getContext("2d", { willReadFrequently: true });
 
-    document.querySelectorAll(".tab").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".tab").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        const target = document.getElementById(btn.dataset.target);
-        if (target) {
-          const y = target.getBoundingClientRect().top + window.scrollY - 68;
-          window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
-        }
+    function switchTask(task) {
+      document.querySelectorAll(".task-tab").forEach((b) => b.classList.toggle("active", b.dataset.task === task));
+      ["diag", "weather", "log"].forEach((id) => {
+        document.getElementById("task-" + id).classList.toggle("hidden", id !== task);
       });
-    });
+      if (task === "log") renderLogs();
+      if (task === "weather" && !weatherLoaded) {
+        const c = getSelectedCoords();
+        loadWeather(c.lat, c.lon, c.label);
+      }
+    }
+    document.querySelectorAll(".task-tab").forEach((b) => b.addEventListener("click", () => switchTask(b.dataset.task)));
 
     function setActiveCol(idx, smooth = true) {
       activeCol = idx === 1 ? 1 : 0;
@@ -661,6 +692,18 @@
       saveStatus.textContent = "✅ Đã lưu vào Nhật ký.";
     });
 
+    document.getElementById("exportJsonBtn").addEventListener("click", () => {
+      const payload = { exportedAt: new Date().toISOString(), lastPrediction, logs: getLogs() };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "bac_si_vuon_nhat_ky.json";
+      a.click();
+      URL.revokeObjectURL(url);
+      saveStatus.textContent = "📤 Đã xuất JSON.";
+    });
+
     document.getElementById("clearLogBtn").addEventListener("click", () => {
       localStorage.removeItem(STORAGE_KEY);
       renderLogs();
@@ -670,11 +713,8 @@
       const url = "model/model.json?v=" + Date.now();
       try {
         const res = await fetch(url);
-        if (!res.ok) throw new Error("HTTP " + res.status);
+        if (!res.ok) return;
         const manifest = await res.json();
-        const shard = manifest.weightsManifest?.[0]?.paths?.[0] || "weights-shard1of1.bin";
-        footMeta.textContent = `Manifest: ${manifest.weightsManifest?.[0]?.name || "model.json"} • ${shard}`;
-
         if (window.tf && manifest.modelTopology) {
           try { tfModel = await tf.loadLayersModel(url); } catch (_) { tfModel = await tf.loadGraphModel(url); }
           const shape = tfModel.inputs?.[0]?.shape;
@@ -682,17 +722,8 @@
             tfInputSize = shape[1];
             canvas.width = canvas.height = tfInputSize;
           }
-          chip.className = "status-chip";
-          chip.textContent = "✅ AI đã sẵn sàng (TensorFlow.js Model)";
-          return;
         }
-        chip.className = "status-chip warn";
-        chip.textContent = "⚠️ Manifest không phải TF.js chuẩn — đang dùng dự phòng lưới cục bộ";
-      } catch (e) {
-        chip.className = "status-chip warn";
-        chip.textContent = "⚠️ Không tải được model.json — đang dùng dự phòng lưới cục bộ";
-        footMeta.textContent = "Manifest lỗi: " + e.message;
-      }
+      } catch (_) {}
     }
 
     function heuristicProbs(img) {
@@ -703,41 +734,65 @@
       octx.drawImage(img, 0, 0, size, size);
       const { data } = octx.getImageData(0, 0, size, size);
 
-      let total = 0, green = 0, rust = 0, dark = 0, pale = 0, lesionCells = 0, rustCells = 0;
+      let total = 0, green = 0, rustDust = 0, haloYellow = 0, necrosis = 0, pale = 0;
+      let necrosisCells = 0, rustCells = 0, paleCells = 0;
+
       for (let gy = 0; gy < grid; gy++) {
         for (let gx = 0; gx < grid; gx++) {
-          let cTot = 0, cRust = 0, cDark = 0, cPale = 0;
+          let cTot = 0, cRust = 0, cNec = 0, cPale = 0;
           for (let y = gy * cell; y < (gy + 1) * cell; y++) {
             for (let x = gx * cell; x < (gx + 1) * cell; x++) {
               const idx = (y * size + x) * 4;
               const r = data[idx], g = data[idx + 1], b = data[idx + 2];
               const lum = (r + g + b) / 3;
-              if (lum < 18) continue;
+              if (lum < 16) continue;
               total++; cTot++;
-              if (r > 130 && g > 65 && g < 190 && b < 100 && r > g * 1.12) { rust++; cRust++; }
-              else if (g > r + 10 && g > b + 6 && lum > 55) { green++; }
-              if (lum < 72 && r >= b * 0.88) { dark++; cDark++; }
-              if (lum > 165 && Math.abs(r - g) < 28) { pale++; cPale++; }
+
+              const isGreen = g > r + 12 && g > b + 6 && lum > 50;
+              const isNecrosis = lum < 115 && r >= g * 0.98 && r > b * 1.15 && (r - b) > 18;
+              const isHalo = r > 155 && g > 140 && b < 95 && Math.abs(r - g) < 55;
+              const isRustDust = r > 145 && g > 70 && g < 155 && b < 75 && r > g * 1.25 && !isHalo;
+              const isPaleSpot = lum > 150 && Math.abs(r - g) < 26 && Math.abs(g - b) < 32;
+
+              if (isGreen) green++;
+              if (isNecrosis) { necrosis++; cNec++; }
+              if (isHalo) haloYellow++;
+              if (isRustDust) { rustDust++; cRust++; }
+              if (isPaleSpot) { pale++; cPale++; }
             }
           }
           if (cTot > 0) {
-            if (cRust / cTot > 0.14) rustCells++;
-            if ((cRust + cDark + cPale) / cTot > 0.22) lesionCells++;
+            if (cRust / cTot > 0.18 && cNec / cTot < 0.25) rustCells++;
+            if (cNec / cTot > 0.28) necrosisCells++;
+            if (cPale / cTot > 0.22) paleCells++;
           }
         }
       }
+
       total = Math.max(total, 1);
-      const lesionRatio = lesionCells / (grid * grid);
-      const raw = [
-        (green / total) * 2.2 + (lesionRatio < 0.08 ? 1.4 : 0.1),
-        (rust / total) * 22.0 + rustCells * 0.45,
-        (pale / total) * 9.0 + (dark / total) * 2.8 + lesionRatio * 1.5,
-        (dark / total) * 10.5 + lesionRatio * 2.0
-      ];
+      const necRatio = necrosis / total;
+      const rustRatio = rustDust / total;
+      const haloRatio = haloYellow / total;
+      const paleRatio = pale / total;
+
+      const phomaScore = necRatio * 14.0 + necrosisCells * 0.55 + (necRatio > 0.12 && haloRatio > 0.08 ? haloRatio * 6.0 : 0);
+      const rustScore = rustRatio * 13.0 + rustCells * 0.65 - (necRatio > 0.18 ? necRatio * 7.5 : 0);
+      const cercosporaScore = paleRatio * 11.0 + paleCells * 0.55 + necRatio * 2.5;
+      const healthyScore = (green / total) * 4.5 - (necRatio + rustRatio + paleRatio) * 12.0;
+
+      const raw = [healthyScore, rustScore, cercosporaScore, phomaScore];
       const m = Math.max(...raw);
-      const exps = raw.map((v) => Math.exp((v - m) * 2.2));
+      const exps = raw.map((v) => Math.exp((v - m) * 1.15));
       const sum = exps.reduce((a, b) => a + b, 0);
       return exps.map((v) => v / sum);
+    }
+
+    function appendMsg(role, text) {
+      const div = document.createElement("div");
+      div.className = `msg ${role}`;
+      div.textContent = text;
+      chatLog.appendChild(div);
+      chatLog.scrollTop = chatLog.scrollHeight;
     }
 
     async function predictImage(img, fileName) {
@@ -763,6 +818,7 @@
       resultSummary.textContent = proto.summary;
       saveStatus.textContent = "";
       [resultLine, resultSummary, treatmentSection].forEach((el) => el.classList.remove("hidden"));
+      emptyDiagHint.classList.add("hidden");
 
       bars.innerHTML = ranked.map((r) => {
         const pct = (r.prob * 100).toFixed(1);
@@ -791,8 +847,28 @@
       updateCalc("severe");
       setActiveCol(0, false);
 
-      lastPrediction = { fileName, label: top.label, conf: (top.prob * 100).toFixed(1) };
+      lastPrediction = { key: top.key, fileName, label: top.label, conf: (top.prob * 100).toFixed(1) };
+      chatLog.innerHTML = "";
+      appendMsg("bot", `Đã nhận diện ${top.label} (${lastPrediction.conf}%). Bạn có thể hỏi thêm về cách pha, thời điểm phun hoặc đổi nhóm thuốc.`);
+      switchTask("diag");
     }
+
+    document.getElementById("chatForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const input = document.getElementById("chatInput");
+      const q = input.value.trim();
+      if (!q) return;
+      appendMsg("user", q);
+      input.value = "";
+      const key = lastPrediction?.key || "1_rust";
+      const p = PROTOCOLS[key];
+      const lower = q.toLowerCase();
+      let reply = p.mild.track;
+      if (lower.includes("pha") || lower.includes("liều") || lower.includes("bình")) reply = `${p.mild.mix} — Mức nặng: ${p.severe.mix}`;
+      else if (lower.includes("phun") || lower.includes("xịt") || lower.includes("mưa")) reply = `${p.mild.spray} — Mức nặng: ${p.severe.spray}`;
+      else if (lower.includes("thuốc") || lower.includes("đổi") || lower.includes("nặng")) reply = `Nhẹ: ${p.mild.drug} | Nặng: ${p.severe.drug}`;
+      appendMsg("bot", reply);
+    });
 
     function handleFile(file) {
       if (!file) return;
@@ -846,7 +922,9 @@
       preview.removeAttribute("src");
       previewBox.classList.remove("show");
       [resultLine, resultSummary, treatmentSection].forEach((el) => el.classList.add("hidden"));
+      emptyDiagHint.classList.remove("hidden");
       bars.innerHTML = "";
+      chatLog.innerHTML = "";
       lastPrediction = null;
     });
 
@@ -921,6 +999,7 @@
             <p>Mưa: <strong>${d.precipitation_probability_max?.[i] ?? 0}%</strong></p>
           </div>
         `).join("");
+        weatherLoaded = true;
       } catch (err) {
         advEl.innerHTML = `<strong>⚠️ Không tải được thời tiết:</strong> ${err.message}. Thử bấm Cập nhật lại.`;
       }
@@ -938,8 +1017,6 @@
 
     renderLogs();
     loadModel();
-    const initCoords = getSelectedCoords();
-    loadWeather(initCoords.lat, initCoords.lon, initCoords.label);
   </script>
 </body>
 </html>
