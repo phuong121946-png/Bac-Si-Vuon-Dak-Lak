@@ -49,25 +49,24 @@
     .uda-badge {
       display: inline-flex;
       align-items: center;
+      gap: 10px;
       background: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.75);
-      padding: 6px 12px;
-      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      padding: 6px 14px 6px 8px;
+      border-radius: 16px;
       box-shadow: 0 6px 16px rgba(15, 42, 27, 0.18);
-    }
-    .uda-logo-img {
-      height: 44px;
-      width: auto;
-      max-width: 190px;
-      object-fit: contain;
-      display: block;
-    }
-    .uda-fallback {
       color: var(--green-dark);
       font-weight: 800;
-      font-size: 14px;
-      padding: 6px 8px;
+      font-size: 15px;
       white-space: nowrap;
+    }
+    .uda-emblem {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      object-fit: cover;
+      display: block;
+      flex: 0 0 auto;
     }
 
     .card {
@@ -175,61 +174,17 @@
     }
     .task-tab.active { background: var(--green); color: #fff; border-color: var(--green); }
 
-    .mobile-swipe-bar {
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 10px;
-      padding: 8px 10px;
-      border-radius: 12px;
-      background: var(--card);
-      border: 1px solid var(--line);
-    }
-    .swipe-pills { display: flex; gap: 6px; flex: 1; }
-    .swipe-pill {
-      flex: 1;
-      min-height: 38px;
-      border: 1px solid #cfe0d3;
-      background: #f5f9f6;
-      color: var(--green-dark);
-      border-radius: 9px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .swipe-pill.active.mild { background: var(--green); color: #fff; border-color: var(--green); }
-    .swipe-pill.active.severe { background: var(--amber); color: #fff; border-color: var(--amber); }
-    .swipe-arrows { display: flex; gap: 6px; }
-    .arrow-btn {
-      width: 38px;
-      height: 38px;
-      border-radius: 9px;
-      border: 1px solid #cfe0d3;
-      background: #fff;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
     .treatment-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 18px;
     }
     @media (max-width: 800px) {
-      .uda-logo-img { height: 38px; max-width: 155px; }
+      .uda-badge { padding: 5px 12px 5px 6px; font-size: 14px; }
+      .uda-emblem { width: 34px; height: 34px; }
       .picker-cards { grid-template-columns: 1fr; }
       .picker-card { min-height: 128px; }
-      .mobile-swipe-bar { display: flex; }
-      .treatment-grid {
-        display: flex;
-        overflow-x: auto;
-        scroll-snap-type: x mandatory;
-        scroll-behavior: smooth;
-        gap: 12px;
-        padding-bottom: 8px;
-      }
-      .col-mild, .col-severe { flex: 0 0 92%; scroll-snap-align: start; }
+      .treatment-grid { grid-template-columns: 1fr; gap: 14px; }
     }
     .col-mild, .col-severe {
       border-radius: 16px;
@@ -329,15 +284,24 @@
         <h1 class="hero-title">🌿 Bác Sĩ Vườn Đắk Lắk</h1>
         <p class="hero-sub">Chẩn đoán bệnh lá cà phê, theo dõi thời tiết & nhật ký vườn</p>
       </div>
-      <div class="uda-badge" aria-label="Đại học Đông Á">
+      <div class="uda-badge" aria-label="UDA Đông Á">
         <img
-          class="uda-logo-img"
-          src="logo-uda.png"
-          alt="Logo Đại học Đông Á"
-          onerror="this.replaceWith(Object.assign(document.createElement('span'), { className: 'uda-fallback', textContent: 'UDA Đông Á' }));"
+          class="uda-emblem"
+          src="logo-uda-flower.png"
+          alt="Logo UDA Đông Á"
+          onerror="this.replaceWith(document.getElementById('udaFlowerFallback').content.cloneNode(true));"
         />
+        <span>UDA Đông Á</span>
       </div>
     </header>
+
+    <template id="udaFlowerFallback">
+      <svg class="uda-emblem" viewBox="0 0 100 100" aria-hidden="true">
+        <rect width="100" height="100" rx="22" fill="#0d8a43" />
+        <path fill="#f7a97c" d="M50 14c8 11 11 22 0 33-11-11-8-22 0-33zm29 21c-3 13-11 21-25 19 4-14 14-19 25-19zm-9 39c-11-4-18-12-16-25 14 2 19 12 16 25zm-40 0c-3-13 2-23 16-25 2 13-5 21-16 25zm-9-39c11 0 21 5 25 19-14 2-22-6-25-19z" />
+        <polygon fill="#dc3528" points="50,45 53,51 60,51 54,55 56,62 50,58 44,62 46,55 40,51 47,51" />
+      </svg>
+    </template>
 
     <div class="card">
       <div class="picker-head">
@@ -385,17 +349,6 @@
 
     <section id="task-diag">
       <div id="treatmentSection" class="hidden">
-        <div class="mobile-swipe-bar" aria-label="Điều hướng 2 cột phác đồ trên màn hình nhỏ">
-          <div class="swipe-pills">
-            <button id="swipeMildBtn" class="swipe-pill mild active" type="button">🌿 Bệnh nhẹ</button>
-            <button id="swipeSevereBtn" class="swipe-pill severe" type="button">🔥 Bệnh nặng</button>
-          </div>
-          <div class="swipe-arrows">
-            <button id="prevColBtn" class="arrow-btn" type="button" title="Trượt trái">‹</button>
-            <button id="nextColBtn" class="arrow-btn" type="button" title="Trượt phải">›</button>
-          </div>
-        </div>
-
         <div id="treatmentGrid" class="treatment-grid">
           <div id="colMild" class="col-mild">
             <div class="col-title">
@@ -506,8 +459,8 @@
     const PROTOCOLS = {
       "0_healthy": {
         summary: "Phiến lá xanh đều, chưa thấy ổ bào tử vàng cam hay vết cháy/đốm hoại tử rõ.",
-        mildTitle: "🌿 Duy trì & phòng ngừa", mildBadge: "Ổn định", mildPillShort: "🌿 Duy trì",
-        severeTitle: "🔥 Chủ động mùa mưa", severeBadge: "Giữ tán", severePillShort: "🔥 Cao điểm",
+        mildTitle: "🌿 Duy trì & phòng ngừa", mildBadge: "Ổn định",
+        severeTitle: "🔥 Chủ động mùa mưa", severeBadge: "Giữ tán",
         mild: {
           drug: "Chưa cần thuốc đặc trị; ưu tiên NPK cân đối, hữu cơ hoai mục hoặc chế phẩm đối kháng Trichoderma cải tạo đất.",
           mix: "Bón gốc hoặc bón lá trung-vi lượng (Ca, Mg, Zn, Bo) đúng liều nhãn, tránh dư đạm.",
@@ -523,8 +476,8 @@
       },
       "1_rust": {
         summary: "Nghi ngờ ổ bào tử vàng cam mặt dưới lá; dễ rụng lá sớm nếu lan rộng.",
-        mildTitle: "🌿 Bệnh nhẹ", mildBadge: "Mức nhẹ", mildPillShort: "🌿 Bệnh nhẹ",
-        severeTitle: "🔥 Bệnh nặng", severeBadge: "Ưu tiên", severePillShort: "🔥 Bệnh nặng",
+        mildTitle: "🌿 Bệnh nhẹ", mildBadge: "Mức nhẹ",
+        severeTitle: "🔥 Bệnh nặng", severeBadge: "Ưu tiên",
         mild: {
           drug: "Gốc đồng (Đồng hydroxide / Đồng oxychloride) hoặc Triazole liều thấp (Hexaconazole / Difenoconazole) đúng nhãn.",
           mix: "Hòa tan trong 1–2 L nước trước, đổ vào bình 20L, khuấy đều; không trộn nhiều loại lạ.",
@@ -540,8 +493,8 @@
       },
       "2_cercospora": {
         summary: "Đốm tròn nâu có tâm xám/sáng dần và viền đậm; thường gặp ở vườn ươm hoặc cây non.",
-        mildTitle: "🌿 Bệnh nhẹ", mildBadge: "Mức nhẹ", mildPillShort: "🌿 Bệnh nhẹ",
-        severeTitle: "🔥 Bệnh nặng", severeBadge: "Ưu tiên", severePillShort: "🔥 Bệnh nặng",
+        mildTitle: "🌿 Bệnh nhẹ", mildBadge: "Mức nhẹ",
+        severeTitle: "🔥 Bệnh nặng", severeBadge: "Ưu tiên",
         mild: {
           drug: "Chế phẩm gốc đồng (Copper Hydroxide / Copper Oxychloride) hoặc Mancozeb liều nhẹ đối chiếu nhãn.",
           mix: "Hòa tan kỹ với nước sạch trước khi đổ vào bình 20L, giữ khuấy đều khi phun.",
@@ -557,8 +510,8 @@
       },
       "3_phoma_anthracnose": {
         summary: "Vết cháy nâu sẫm/đen ở mép lá, chóp lá, cành non hoặc quả; dễ lan sau mưa kéo dài.",
-        mildTitle: "🌿 Bệnh nhẹ", mildBadge: "Mức nhẹ", mildPillShort: "🌿 Bệnh nhẹ",
-        severeTitle: "🔥 Bệnh nặng", severeBadge: "Ưu tiên", severePillShort: "🔥 Bệnh nặng",
+        mildTitle: "🌿 Bệnh nhẹ", mildBadge: "Mức nhẹ",
+        severeTitle: "🔥 Bệnh nặng", severeBadge: "Ưu tiên",
         mild: {
           drug: "Chế phẩm gốc đồng hoặc thuốc trừ nấm tiếp xúc/lưu dẫn nhẹ đăng ký cho thán thư/cà phê.",
           mix: "Hòa loãng trước khi châm đủ bình 20L; khơi thông rãnh thoát nước quanh vườn.",
@@ -606,7 +559,6 @@
     let tfInputSize = 224;
     let lastPrediction = null;
     let weatherLoaded = false;
-    let activeCol = 0;
 
     const pickerDropWrap = document.getElementById("pickerDropWrap");
     const pickerCards = document.querySelectorAll(".picker-card");
@@ -620,11 +572,6 @@
     const saveStatus = document.getElementById("saveStatus");
     const treatmentSection = document.getElementById("treatmentSection");
     const emptyDiagHint = document.getElementById("emptyDiagHint");
-    const treatmentGrid = document.getElementById("treatmentGrid");
-    const colMild = document.getElementById("colMild");
-    const colSevere = document.getElementById("colSevere");
-    const swipeMildBtn = document.getElementById("swipeMildBtn");
-    const swipeSevereBtn = document.getElementById("swipeSevereBtn");
     const chatLog = document.getElementById("chatLog");
     const canvas = document.getElementById("canvas");
 
@@ -640,26 +587,6 @@
       }
     }
     document.querySelectorAll(".task-tab").forEach((b) => b.addEventListener("click", () => switchTask(b.dataset.task)));
-
-    function setActiveCol(idx, smooth = true) {
-      activeCol = idx === 1 ? 1 : 0;
-      swipeMildBtn.classList.toggle("active", activeCol === 0);
-      swipeSevereBtn.classList.toggle("active", activeCol === 1);
-      (activeCol === 0 ? colMild : colSevere).scrollIntoView({ behavior: smooth ? "smooth" : "auto", inline: "start", block: "nearest" });
-    }
-    swipeMildBtn.addEventListener("click", () => setActiveCol(0));
-    swipeSevereBtn.addEventListener("click", () => setActiveCol(1));
-    document.getElementById("prevColBtn").addEventListener("click", () => setActiveCol(Math.max(0, activeCol - 1)));
-    document.getElementById("nextColBtn").addEventListener("click", () => setActiveCol(Math.min(1, activeCol + 1)));
-    treatmentGrid.addEventListener("scroll", () => {
-      const mid = treatmentGrid.scrollLeft + treatmentGrid.clientWidth * 0.5;
-      const nextIdx = mid >= colSevere.offsetLeft ? 1 : 0;
-      if (nextIdx !== activeCol) {
-        activeCol = nextIdx;
-        swipeMildBtn.classList.toggle("active", activeCol === 0);
-        swipeSevereBtn.classList.toggle("active", activeCol === 1);
-      }
-    }, { passive: true });
 
     function updateCalc(prefix) {
       const trees = Math.max(1, Number(document.getElementById(prefix + "Trees").value) || 1);
@@ -849,10 +776,8 @@
 
       document.getElementById("mildHeading").textContent = proto.mildTitle;
       document.getElementById("mildPill").textContent = proto.mildBadge;
-      swipeMildBtn.textContent = proto.mildPillShort;
       document.getElementById("severeHeading").textContent = proto.severeTitle;
       document.getElementById("severePill").textContent = proto.severeBadge;
-      swipeSevereBtn.textContent = proto.severePillShort;
 
       document.getElementById("mildDrug").textContent = proto.mild.drug;
       document.getElementById("mildMix").textContent = proto.mild.mix;
@@ -867,7 +792,6 @@
       document.getElementById("severeDose").value = top.doseSevere;
       updateCalc("mild");
       updateCalc("severe");
-      setActiveCol(0, false);
 
       lastPrediction = { key: top.key, fileName, label: top.label };
       chatLog.innerHTML = "";
