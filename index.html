@@ -83,7 +83,6 @@
     .status.warn { background: var(--warn-soft); color: var(--warn); }
     .status.err { background: var(--err-soft); color: var(--err); }
 
-    /* 2 khung đầu vào: Chụp hình & Up hình */
     .input-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -155,7 +154,6 @@
       border: 1px solid var(--border);
     }
 
-    /* Kết quả + 2 khung Nặng / Nhẹ + trượt ngang */
     .result-box {
       display: none;
       margin-top: 14px;
@@ -320,7 +318,6 @@
           <button id="demo-btn" class="btn secondary" type="button">▶ Thử mẫu Demo</button>
         </div>
 
-        <!-- 2 khung chính khi mở tab Chẩn đoán -->
         <div class="input-grid">
           <div id="cam-box-trigger" class="pick-box" role="button" tabindex="0">
             <span class="pick-ico" aria-hidden="true">📷</span>
@@ -353,7 +350,6 @@
           <div id="diag-hint" style="font-size:0.88rem; color:var(--muted); margin-top:4px;"></div>
         </div>
 
-        <!-- Phần dưới: Hiện cả 2 mức Nhẹ & Nặng nên xài thuốc nào -->
         <div id="severity-wrap" class="severity-wrap">
           <div class="severity-head-bar">
             <strong>🩺 Hướng dẫn theo mức độ bệnh (trượt ngang nếu trên màn hình nhỏ)</strong>
@@ -361,7 +357,6 @@
           </div>
 
           <div id="severity-grid" class="severity-grid">
-            <!-- Mức Nhẹ -->
             <article id="card-mild" class="sev-card mild">
               <div class="sev-title">
                 <span>🌱 Bệnh nhẹ</span>
@@ -379,7 +374,6 @@
               </div>
             </article>
 
-            <!-- Mức Nặng -->
             <article id="card-severe" class="sev-card severe">
               <div class="sev-title">
                 <span>🔥 Bệnh nặng</span>
@@ -559,7 +553,7 @@
       const trees = Math.max(1, Number(document.getElementById(prefix + "-trees").value) || 0);
       const tank = Math.max(1, Number(document.getElementById(prefix + "-tank").value) || 20);
       const dose = Math.max(0, Number(document.getElementById(prefix + "-dose").value) || 0);
-      const water = trees * 2; // ước tính 2L/cây
+      const water = trees * 2;
       const tanks = Math.ceil(water / tank);
       const totalDose = (water / 20) * dose;
       document.getElementById(prefix + "-calc-out").textContent =
