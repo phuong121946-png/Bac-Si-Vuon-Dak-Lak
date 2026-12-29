@@ -49,24 +49,15 @@
     .uda-badge {
       display: inline-flex;
       align-items: center;
-      gap: 10px;
       background: #ffffff;
       border: 1px solid rgba(255, 255, 255, 0.85);
-      padding: 6px 14px 6px 8px;
-      border-radius: 16px;
+      padding: 8px 16px;
+      border-radius: 999px;
       box-shadow: 0 6px 16px rgba(15, 42, 27, 0.18);
       color: var(--green-dark);
       font-weight: 800;
       font-size: 15px;
       white-space: nowrap;
-    }
-    .uda-emblem {
-      width: 40px;
-      height: 40px;
-      border-radius: 11px;
-      object-fit: cover;
-      display: block;
-      flex: 0 0 auto;
     }
 
     .card {
@@ -124,6 +115,7 @@
     .picker-card.dragover,
     .picker-cards.dragover .picker-library { background: #dff7ec; border-color: #059669; }
     .file-meta { margin-top: 12px; font-size: 13px; font-weight: 600; color: #364b3c; }
+    .ai-status { margin-top: 6px; font-size: 13px; font-weight: 700; color: var(--green-dark); }
     .sub-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px; }
 
     .btn {
@@ -180,11 +172,21 @@
       gap: 18px;
     }
     @media (max-width: 800px) {
-      .uda-badge { padding: 5px 12px 5px 6px; font-size: 14px; }
-      .uda-emblem { width: 34px; height: 34px; }
+      .uda-badge { padding: 7px 14px; font-size: 14px; }
       .picker-cards { grid-template-columns: 1fr; }
       .picker-card { min-height: 128px; }
-      .treatment-grid { grid-template-columns: 1fr; gap: 14px; }
+      .treatment-grid {
+        display: flex;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        -webkit-overflow-scrolling: touch;
+        gap: 12px;
+        padding-bottom: 6px;
+      }
+      .col-mild, .col-severe {
+        flex: 0 0 92%;
+        scroll-snap-align: start;
+      }
     }
     .col-mild, .col-severe {
       border-radius: 16px;
@@ -284,24 +286,8 @@
         <h1 class="hero-title">🌿 Bác Sĩ Vườn Đắk Lắk</h1>
         <p class="hero-sub">Chẩn đoán bệnh lá cà phê, theo dõi thời tiết & nhật ký vườn</p>
       </div>
-      <div class="uda-badge" aria-label="UDA Đông Á">
-        <img
-          class="uda-emblem"
-          src="logo-uda-flower.png"
-          alt="Logo UDA Đông Á"
-          onerror="this.replaceWith(document.getElementById('udaFlowerFallback').content.cloneNode(true));"
-        />
-        <span>UDA Đông Á</span>
-      </div>
+      <div class="uda-badge" aria-label="UDA Đông Á">UDA Đông Á</div>
     </header>
-
-    <template id="udaFlowerFallback">
-      <svg class="uda-emblem" viewBox="0 0 100 100" aria-hidden="true">
-        <rect width="100" height="100" rx="22" fill="#0d8a43" />
-        <path fill="#f7a97c" d="M50 14c8 11 11 22 0 33-11-11-8-22 0-33zm29 21c-3 13-11 21-25 19 4-14 14-19 25-19zm-9 39c-11-4-18-12-16-25 14 2 19 12 16 25zm-40 0c-3-13 2-23 16-25 2 13-5 21-16 25zm-9-39c11 0 21 5 25 19-14 2-22-6-25-19z" />
-        <polygon fill="#dc3528" points="50,45 53,51 60,51 54,55 56,62 50,58 44,62 46,55 40,51 47,51" />
-      </svg>
-    </template>
 
     <div class="card">
       <div class="picker-head">
@@ -324,6 +310,7 @@
       </div>
 
       <div id="fileMeta" class="file-meta">📄 Chưa chọn ảnh nào</div>
+      <div id="aiStatus" class="ai-status">🤖 AI: Đang kiểm tra mô hình model/model.json...</div>
       <input id="fileInput" type="file" accept="image/*" hidden />
       <input id="cameraInput" type="file" accept="image/*" capture="environment" hidden />
 
@@ -557,12 +544,14 @@
     const STORAGE_KEY = "bsv_daklak_logs_v1";
     let tfModel = null;
     let tfInputSize = 224;
+    let modelError = "";
     let lastPrediction = null;
     let weatherLoaded = false;
 
     const pickerDropWrap = document.getElementById("pickerDropWrap");
     const pickerCards = document.querySelectorAll(".picker-card");
     const fileMeta = document.getElementById("fileMeta");
+    const aiStatus = document.getElementById("aiStatus");
     const fileInput = document.getElementById("fileInput");
     const cameraInput = document.getElementById("cameraInput");
     const previewBox = document.getElementById("previewBox");
@@ -663,21 +652,28 @@
     async function loadModel() {
       const url = "model/model.json?v=" + Date.now();
       try {
-        const res = await fetch(url);
-        if (!res.ok) return;
+        const res = await fetch(url, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const manifest = await res.json();
         const hasWeights = Array.isArray(manifest.weightsManifest) && manifest.weightsManifest.length > 0;
-        if (window.tf && hasWeights && (manifest.modelTopology || manifest.format === "graph-model")) {
-          tfModel = manifest.format === "graph-model"
-            ? await tf.loadGraphModel(url)
-            : await tf.loadLayersModel(url);
-          const shape = tfModel.inputs?.[0]?.shape;
-          if (Array.isArray(shape) && shape[1] && shape[2]) {
-            tfInputSize = shape[1];
-            canvas.width = canvas.height = tfInputSize;
-          }
+        if (!window.tf || !hasWeights) throw new Error("Thiếu TF.js hoặc weightsManifest");
+
+        tfModel = manifest.format === "graph-model"
+          ? await tf.loadGraphModel(url)
+          : await tf.loadLayersModel(url);
+
+        const shape = tfModel.inputs?.[0]?.shape;
+        if (Array.isArray(shape) && shape[1] && shape[2]) {
+          tfInputSize = shape[1];
+          canvas.width = canvas.height = tfInputSize;
         }
-      } catch (_) {}
+        modelError = "";
+        aiStatus.textContent = `🤖 AI: Sẵn sàng (${tfInputSize}x${tfInputSize})`;
+      } catch (err) {
+        tfModel = null;
+        modelError = err?.message || "Không tải được model/model.json";
+        aiStatus.textContent = `⚠️ AI dự phòng RGB: ${modelError}`;
+      }
     }
 
     function heuristicProbs(img) {
@@ -738,6 +734,42 @@
       return exps.map((v) => v / sum);
     }
 
+    function isValidProbs(probs) {
+      if (!Array.isArray(probs) || probs.length < 4) return false;
+      const top4 = probs.slice(0, 4);
+      if (top4.some((v) => typeof v !== "number" || !Number.isFinite(v))) return false;
+      return top4.reduce((a, b) => a + b, 0) > 0.01;
+    }
+
+    async function runAiProbs(img) {
+      if (!tfModel) await loadModel();
+      if (!tfModel) throw new Error(modelError || "Chưa có model AI");
+
+      const tensor = tf.tidy(() =>
+        tf.browser.fromPixels(img)
+          .resizeBilinear([tfInputSize, tfInputSize])
+          .toFloat()
+          .div(255)
+          .expandDims(0)
+      );
+
+      const out = tfModel.predict(tensor);
+      const rawOut = Array.isArray(out) ? out[0] : out;
+      const arr = await rawOut.data();
+      tensor.dispose();
+      if (Array.isArray(out)) out.forEach((x) => x.dispose()); else out.dispose();
+
+      let probs = Array.from(arr).slice(0, 4);
+      const sum = probs.reduce((a, b) => a + b, 0);
+      if (sum < 0.99 || sum > 1.01) {
+        const smTensor = tf.softmax(tf.tensor1d(probs));
+        probs = Array.from(await smTensor.data());
+        smTensor.dispose();
+      }
+      if (!isValidProbs(probs)) throw new Error("Output AI không hợp lệ");
+      return probs;
+    }
+
     function appendMsg(role, text) {
       const div = document.createElement("div");
       div.className = `msg ${role}`;
@@ -747,17 +779,15 @@
     }
 
     async function predictImage(img, fileName) {
-      let probs;
-      if (tfModel) {
-        const tensor = tf.tidy(() =>
-          tf.browser.fromPixels(img).resizeBilinear([tfInputSize, tfInputSize]).toFloat().div(255).expandDims(0)
-        );
-        const out = tfModel.predict(tensor);
-        const arr = await (Array.isArray(out) ? out[0].data() : out.data());
-        probs = Array.from(arr).slice(0, 4);
-        tensor.dispose();
-        if (Array.isArray(out)) out.forEach((x) => x.dispose()); else out.dispose();
-      } else {
+      let probs = null;
+      let source = "AI";
+      let fallbackNote = "";
+
+      try {
+        probs = await runAiProbs(img);
+      } catch (err) {
+        source = "RGB (dự phòng)";
+        fallbackNote = ` — AI chưa dùng được (${err?.message || "lỗi model"}), đã tự chuyển RGB.`;
         probs = heuristicProbs(img);
       }
 
@@ -768,8 +798,8 @@
       const top = CLASSES[bestIdx];
       const proto = PROTOCOLS[top.key] || PROTOCOLS["1_rust"];
 
-      resultLine.textContent = `Kết quả: ${top.label}`;
-      resultSummary.textContent = proto.summary;
+      resultLine.textContent = `Kết quả: ${top.label} [${source}]`;
+      resultSummary.textContent = `${proto.summary}${fallbackNote}`;
       saveStatus.textContent = "";
       [resultLine, resultSummary, treatmentSection].forEach((el) => el.classList.remove("hidden"));
       emptyDiagHint.classList.add("hidden");
@@ -793,9 +823,9 @@
       updateCalc("mild");
       updateCalc("severe");
 
-      lastPrediction = { key: top.key, fileName, label: top.label };
+      lastPrediction = { key: top.key, fileName, label: top.label, source };
       chatLog.innerHTML = "";
-      appendMsg("bot", `Đã nhận diện ${top.label}. Bạn có thể hỏi thêm về cách pha, thời điểm phun hoặc đổi nhóm thuốc.`);
+      appendMsg("bot", `Đã nhận diện ${top.label} qua ${source}. Bạn có thể hỏi thêm về cách pha hoặc thời điểm phun.`);
       switchTask("diag");
     }
 
