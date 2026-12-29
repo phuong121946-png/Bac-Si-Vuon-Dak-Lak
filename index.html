@@ -21,9 +21,10 @@
       --danger: #b42318;
     }
     * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
     body {
       margin: 0;
-      padding: 18px 14px 56px;
+      padding: 18px 14px 64px;
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--ink);
@@ -43,6 +44,9 @@
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 10px;
       margin-bottom: 16px;
+      position: sticky;
+      top: 8px;
+      z-index: 20;
     }
     .tab {
       min-height: 46px;
@@ -54,6 +58,7 @@
       font-size: 14px;
       font-weight: 700;
       cursor: pointer;
+      box-shadow: 0 4px 12px rgba(22, 47, 30, 0.06);
     }
     .tab.active {
       background: var(--green);
@@ -82,7 +87,6 @@
     }
     .status-chip.warn { background: #fef5dc; color: #8c5300; }
 
-    /* Cụm chọn ảnh 2 ô lớn có icon */
     .picker-head {
       display: flex;
       align-items: center;
@@ -91,12 +95,7 @@
       margin-bottom: 14px;
       flex-wrap: wrap;
     }
-    .picker-title {
-      margin: 0;
-      font-size: 20px;
-      font-weight: 800;
-      color: #16261c;
-    }
+    .picker-title { margin: 0; font-size: 20px; font-weight: 800; color: #16261c; }
     .btn-demo {
       border: 0;
       border-radius: 12px;
@@ -127,31 +126,15 @@
       transition: transform 0.14s ease, background 0.14s ease, border-color 0.14s ease;
     }
     .picker-card:active { transform: scale(0.99); }
-    .picker-camera {
-      border: 2px dashed #10b981;
-      background: #eefcf6;
-      color: #0f764b;
-    }
-    .picker-library {
-      border: 2px dashed #cbd5e1;
-      background: #ffffff;
-      color: #1f2937;
-    }
+    .picker-camera { border: 2px dashed #10b981; background: #eefcf6; color: #0f764b; }
+    .picker-library { border: 2px dashed #cbd5e1; background: #ffffff; color: #1f2937; }
     .picker-icon { font-size: 34px; line-height: 1; }
     .picker-label { font-size: 18px; font-weight: 800; }
     .picker-hint { font-size: 12px; font-weight: 600; opacity: 0.85; }
     .picker-card.dragover,
-    .picker-cards.dragover .picker-library {
-      background: #dff7ec;
-      border-color: #059669;
-    }
-    .file-meta {
-      margin-top: 12px;
-      font-size: 13px;
-      font-weight: 600;
-      color: #364b3c;
-    }
-    .sub-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+    .picker-cards.dragover .picker-library { background: #dff7ec; border-color: #059669; }
+    .file-meta { margin-top: 12px; font-size: 13px; font-weight: 600; color: #364b3c; }
+    .sub-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px; }
 
     .btn {
       border: 0;
@@ -180,7 +163,6 @@
 
     .result-line { margin-top: 16px; font-size: 20px; font-weight: 800; }
     .result-summary { margin-top: 6px; font-size: 14px; color: var(--muted); max-width: 720px; }
-    .result-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px; }
     .save-status { font-size: 13px; font-weight: 700; color: var(--green-dark); }
 
     .bars { margin-top: 14px; max-width: 680px; }
@@ -325,12 +307,12 @@
     <div class="banner">🌿 Bác Sĩ Vườn Đắk Lắk — Chẩn đoán bệnh lá cà phê, thời tiết & nhật ký</div>
 
     <div class="tabs">
-      <button class="tab active" data-tab="diag" type="button">🔬 Chẩn đoán</button>
-      <button class="tab" data-tab="weather" type="button">🌦️ Thời tiết</button>
-      <button class="tab" data-tab="log" type="button">📓 Nhật ký (<span id="logCount">0</span>)</button>
+      <button class="tab active" data-target="sec-diag" type="button">🔬 Chẩn đoán</button>
+      <button class="tab" data-target="sec-weather" type="button">🌦️ Thời tiết</button>
+      <button class="tab" data-target="sec-log" type="button">📓 Nhật ký (<span id="logCount">0</span>)</button>
     </div>
 
-    <section id="tab-diag">
+    <section id="sec-diag">
       <div class="card">
         <div id="modelChip" class="status-chip">🤖 Đang kiểm tra model...</div>
 
@@ -358,7 +340,9 @@
         <input id="cameraInput" type="file" accept="image/*" capture="environment" hidden />
 
         <div class="sub-actions">
+          <button id="saveLogBtn" class="btn btn-primary" type="button">💾 Lưu vào Nhật ký</button>
           <button id="clearBtn" class="btn btn-danger" type="button">🗑️ Xóa ảnh</button>
+          <span id="saveStatus" class="save-status"></span>
         </div>
 
         <div id="previewBox" class="preview-box">
@@ -367,11 +351,6 @@
 
         <div id="resultLine" class="result-line hidden"></div>
         <div id="resultSummary" class="result-summary hidden"></div>
-        <div id="resultActions" class="result-actions hidden">
-          <button id="saveLogBtn" class="btn btn-primary" type="button">💾 Lưu vào Nhật ký</button>
-          <button id="openLogBtn" class="btn btn-soft" type="button">📓 Mở Nhật ký</button>
-          <span id="saveStatus" class="save-status"></span>
-        </div>
         <div id="bars" class="bars"></div>
         <div id="footMeta" class="meta-foot">Manifest: đang tải...</div>
       </div>
@@ -399,7 +378,7 @@
             <div class="info-box"><h4>🚿 Cách phun</h4><p id="mildSpray"></p></div>
             <div class="info-box"><h4>📋 Theo dõi</h4><p id="mildTrack"></p></div>
             <div class="calc-box">
-              <h4 id="mildCalcTitle">🧮 Tính nhanh thuốc mức nhẹ</h4>
+              <h4>🧮 Tính nhanh thuốc mức nhẹ</h4>
               <div class="calc-inputs">
                 <label>🌳 Cây <input id="mildTrees" type="number" min="1" value="100" /></label>
                 <label>🛢️ Bình (L) <input id="mildTank" type="number" min="1" value="20" /></label>
@@ -419,7 +398,7 @@
             <div class="info-box"><h4>🚿 Cách phun</h4><p id="severeSpray"></p></div>
             <div class="info-box"><h4>📋 Theo dõi</h4><p id="severeTrack"></p></div>
             <div class="calc-box">
-              <h4 id="severeCalcTitle">🧮 Tính nhanh thuốc mức nặng</h4>
+              <h4>🧮 Tính nhanh thuốc mức nặng</h4>
               <div class="calc-inputs">
                 <label>🌳 Cây <input id="severeTrees" type="number" min="1" value="100" /></label>
                 <label>🛢️ Bình (L) <input id="severeTank" type="number" min="1" value="20" /></label>
@@ -436,7 +415,7 @@
       </div>
     </section>
 
-    <section id="tab-weather" class="card hidden">
+    <section id="sec-weather" class="card">
       <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;">
         <div>
           <h3 style="margin:0;">🌦️ Thời tiết khu vực vườn</h3>
@@ -460,11 +439,11 @@
         <div class="info-box" style="margin-bottom:0;"><h4>💨 Gió</h4><p id="wWind">-- km/h</p></div>
       </div>
 
-      <div id="weatherAdvice" class="notice-box" style="margin-top:0;margin-bottom:14px;">Đang chờ tải dữ liệu thời tiết...</div>
+      <div id="weatherAdvice" class="notice-box" style="margin-top:0;margin-bottom:14px;">Đang tải dữ liệu thời tiết...</div>
       <div id="weatherDays" class="weather-days"></div>
     </section>
 
-    <section id="tab-log" class="card hidden">
+    <section id="sec-log" class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
         <h3 style="margin:0;">📓 Nhật ký chẩn đoán</h3>
         <button id="clearLogBtn" class="btn btn-danger" type="button">🗑️ Xóa tất cả</button>
@@ -558,7 +537,6 @@
     let tfModel = null;
     let tfInputSize = 224;
     let lastPrediction = null;
-    let weatherLoaded = false;
     let activeCol = 0;
 
     const chip = document.getElementById("modelChip");
@@ -572,7 +550,6 @@
     const preview = document.getElementById("preview");
     const resultLine = document.getElementById("resultLine");
     const resultSummary = document.getElementById("resultSummary");
-    const resultActions = document.getElementById("resultActions");
     const saveStatus = document.getElementById("saveStatus");
     const bars = document.getElementById("bars");
     const treatmentSection = document.getElementById("treatmentSection");
@@ -584,19 +561,17 @@
     const canvas = document.getElementById("canvas");
     const ctx = canvas.getContext("2d", { willReadFrequently: true });
 
-    function switchTab(target) {
-      document.querySelectorAll(".tab").forEach((b) => b.classList.toggle("active", b.dataset.tab === target));
-      ["diag", "weather", "log"].forEach((id) => {
-        document.getElementById("tab-" + id).classList.toggle("hidden", id !== target);
+    document.querySelectorAll(".tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const target = document.getElementById(btn.dataset.target);
+        if (target) {
+          const y = target.getBoundingClientRect().top + window.scrollY - 68;
+          window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
+        }
       });
-      if (target === "log") renderLogs();
-      if (target === "weather" && !weatherLoaded) {
-        const c = getSelectedCoords();
-        loadWeather(c.lat, c.lon, c.label);
-      }
-    }
-    document.querySelectorAll(".tab").forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.tab)));
-    document.getElementById("openLogBtn").addEventListener("click", () => switchTab("log"));
+    });
 
     function setActiveCol(idx, smooth = true) {
       activeCol = idx === 1 ? 1 : 0;
@@ -670,18 +645,22 @@
     }
 
     document.getElementById("saveLogBtn").addEventListener("click", () => {
-      if (!lastPrediction) return;
-      const logs = getLogs();
-      logs.unshift({
-        ...lastPrediction,
+      const entry = {
+        fileName: lastPrediction?.fileName || "chua_chan_doan.jpg",
+        label: lastPrediction?.label || "Ghi chú vườn (chưa chẩn đoán)",
+        conf: lastPrediction?.conf || "0.0",
         trees: Math.max(1, Number(document.getElementById("mildTrees").value) || 100),
         mildDose: Math.max(0, Number(document.getElementById("mildDose").value) || 0),
         severeDose: Math.max(0, Number(document.getElementById("severeDose").value) || 0),
         time: new Date().toLocaleString("vi-VN")
-      });
+      };
+      const logs = getLogs();
+      logs.unshift(entry);
       setLogs(logs);
+      renderLogs();
       saveStatus.textContent = "✅ Đã lưu vào Nhật ký.";
     });
+
     document.getElementById("clearLogBtn").addEventListener("click", () => {
       localStorage.removeItem(STORAGE_KEY);
       renderLogs();
@@ -783,7 +762,7 @@
       resultLine.textContent = `Kết quả: ${top.label} (độ tin cậy ${(top.prob * 100).toFixed(1)}%)`;
       resultSummary.textContent = proto.summary;
       saveStatus.textContent = "";
-      [resultLine, resultSummary, resultActions, treatmentSection].forEach((el) => el.classList.remove("hidden"));
+      [resultLine, resultSummary, treatmentSection].forEach((el) => el.classList.remove("hidden"));
 
       bars.innerHTML = ranked.map((r) => {
         const pct = (r.prob * 100).toFixed(1);
@@ -866,7 +845,7 @@
       saveStatus.textContent = "";
       preview.removeAttribute("src");
       previewBox.classList.remove("show");
-      [resultLine, resultSummary, resultActions, treatmentSection].forEach((el) => el.classList.add("hidden"));
+      [resultLine, resultSummary, treatmentSection].forEach((el) => el.classList.add("hidden"));
       bars.innerHTML = "";
       lastPrediction = null;
     });
@@ -877,6 +856,32 @@
       return { lat, lon, label };
     }
 
+    async function fetchWeatherJson(lat, lon) {
+      const params = new URLSearchParams({
+        latitude: String(lat),
+        longitude: String(lon),
+        current: "temperature_2m,relative_humidity_2m,precipitation,wind_speed_10m",
+        daily: "temperature_2m_max,temperature_2m_min,precipitation_probability_max",
+        timezone: "Asia/Bangkok",
+        forecast_days: "3"
+      });
+      let res = await fetch(`https://api.open-meteo.com/v1/forecast?${params}`);
+      if (res.status === 400) {
+        const fallback = new URLSearchParams({
+          latitude: String(lat),
+          longitude: String(lon),
+          current_weather: "true",
+          hourly: "relative_humidity_2m,precipitation",
+          daily: "temperature_2m_max,temperature_2m_min,precipitation_probability_max",
+          timezone: "Asia/Bangkok",
+          forecast_days: "3"
+        });
+        res = await fetch(`https://api.open-meteo.com/v1/forecast?${fallback}`);
+      }
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      return res.json();
+    }
+
     async function loadWeather(lat, lon, label) {
       const locEl = document.getElementById("weatherLoc");
       const advEl = document.getElementById("weatherAdvice");
@@ -884,24 +889,26 @@
       locEl.textContent = `${label} (${Number(lat).toFixed(2)}, ${Number(lon).toFixed(2)})`;
       advEl.textContent = "⏳ Đang lấy dữ liệu từ Open-Meteo...";
 
-      const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}¤t=temperature_2m,relative_humidity_2m,precipitation,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FBangkok&forecast_days=3`;
       try {
-        const res = await fetch(url);
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        const data = await res.json();
+        const data = await fetchWeatherJson(lat, lon);
         const cur = data.current || {};
+        const cw = data.current_weather || {};
         const d = data.daily || {};
 
-        document.getElementById("wTemp").textContent = cur.temperature_2m != null ? `${cur.temperature_2m}°C` : "--";
-        document.getElementById("wHum").textContent = cur.relative_humidity_2m != null ? `${cur.relative_humidity_2m}%` : "--";
-        document.getElementById("wRain").textContent = cur.precipitation != null ? `${cur.precipitation} mm` : "--";
-        document.getElementById("wWind").textContent = cur.wind_speed_10m != null ? `${cur.wind_speed_10m} km/h` : "--";
+        const temp = cur.temperature_2m ?? cw.temperature;
+        const hum = cur.relative_humidity_2m ?? data.hourly?.relative_humidity_2m?.[0];
+        const rain = cur.precipitation ?? data.hourly?.precipitation?.[0];
+        const wind = cur.wind_speed_10m ?? cw.windspeed;
+
+        document.getElementById("wTemp").textContent = temp != null ? `${temp}°C` : "--°C";
+        document.getElementById("wHum").textContent = hum != null ? `${hum}%` : "--%";
+        document.getElementById("wRain").textContent = rain != null ? `${rain} mm` : "-- mm";
+        document.getElementById("wWind").textContent = wind != null ? `${wind} km/h` : "-- km/h";
 
         const rainProb0 = d.precipitation_probability_max?.[0] ?? 0;
-        const hum = cur.relative_humidity_2m ?? 0;
-        if (rainProb0 >= 60 || (cur.precipitation ?? 0) > 0.5) {
+        if (rainProb0 >= 60 || (rain ?? 0) > 0.5) {
           advEl.innerHTML = `<strong>⚠️ Nguy cơ mưa cao (${rainProb0}%):</strong> Hạn chế phun thuốc ngay để tránh rửa trôi; chú ý thoát nước.`;
-        } else if (hum >= 85) {
+        } else if ((hum ?? 0) >= 85) {
           advEl.innerHTML = `<strong>💧 Độ ẩm cao (${hum}%):</strong> Dễ phát nấm lá; ưu tiên sáng sớm khi lá ráo sương.`;
         } else {
           advEl.innerHTML = `<strong>✅ Khá thuận lợi:</strong> Xác suất mưa hôm nay ${rainProb0}%. Có thể phun sáng sớm hoặc chiều mát nếu cần.`;
@@ -910,13 +917,12 @@
         daysEl.innerHTML = (d.time || []).map((date, i) => `
           <div class="info-box" style="margin-bottom:0;">
             <h4>📅 ${date}</h4>
-            <p>Cao/Thấp: <strong>${d.temperature_2m_max?.[i]}°</strong> / ${d.temperature_2m_min?.[i]}°C</p>
+            <p>Cao/Thấp: <strong>${d.temperature_2m_max?.[i] ?? "--"}°</strong> / ${d.temperature_2m_min?.[i] ?? "--"}°C</p>
             <p>Mưa: <strong>${d.precipitation_probability_max?.[i] ?? 0}%</strong></p>
           </div>
         `).join("");
-        weatherLoaded = true;
       } catch (err) {
-        advEl.innerHTML = `<strong>⚠️ Không tải được thời tiết:</strong> ${err.message}.`;
+        advEl.innerHTML = `<strong>⚠️ Không tải được thời tiết:</strong> ${err.message}. Thử bấm Cập nhật lại.`;
       }
     }
 
@@ -930,8 +936,10 @@
       );
     });
 
-    document.getElementById("logCount").textContent = String(getLogs().length);
+    renderLogs();
     loadModel();
+    const initCoords = getSelectedCoords();
+    loadWeather(initCoords.lat, initCoords.lon, initCoords.label);
   </script>
 </body>
 </html>
