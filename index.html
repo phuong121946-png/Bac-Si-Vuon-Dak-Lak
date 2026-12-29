@@ -30,7 +30,6 @@
     }
     .wrap { max-width: 1000px; margin: 0 auto; }
 
-    /* Khung tiêu đề to + UDA Đông Á */
     .hero-banner {
       background: linear-gradient(135deg, #245c3f, #357c57);
       color: #fff;
@@ -47,14 +46,20 @@
     .hero-title { margin: 0; font-size: 28px; font-weight: 900; letter-spacing: -0.02em; }
     .hero-sub { margin: 6px 0 0; font-size: 15px; opacity: 0.94; font-weight: 500; }
     .uda-badge {
-      background: rgba(255, 255, 255, 0.16);
-      border: 1px solid rgba(255, 255, 255, 0.35);
-      padding: 10px 16px;
-      border-radius: 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: #ffffff;
+      color: #1d4d31;
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      padding: 8px 14px 8px 10px;
+      border-radius: 16px;
       font-size: 14px;
       font-weight: 800;
       white-space: nowrap;
+      box-shadow: 0 6px 16px rgba(15, 42, 27, 0.18);
     }
+    .uda-logo { width: 30px; height: 30px; flex: 0 0 auto; }
 
     .card {
       background: var(--card);
@@ -148,7 +153,6 @@
     .track { height: 7px; background: #edf2ed; border-radius: 999px; overflow: hidden; }
     .fill { height: 100%; background: var(--green); }
 
-    /* 3 tác vụ nằm dưới */
     .bottom-tabs {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -270,7 +274,6 @@
     }
     .calc-out { font-size: 13px; font-weight: 700; color: var(--green-dark); }
 
-    /* Chatbox chỉ hiện sau khi có kết quả chẩn đoán */
     .chatbox { margin-top: 16px; border: 1px solid var(--line); border-radius: 16px; padding: 16px; background: #fafdfb; }
     .chatbox h3 { margin: 0 0 10px; font-size: 17px; }
     .chat-log { max-height: 260px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
@@ -322,7 +325,15 @@
         <h1 class="hero-title">🌿 Bác Sĩ Vườn Đắk Lắk</h1>
         <p class="hero-sub">Chẩn đoán bệnh lá cà phê, theo dõi thời tiết & nhật ký vườn</p>
       </div>
-      <div class="uda-badge">🏛️ UDA Đông Á</div>
+      <div class="uda-badge" aria-label="UDA Đông Á">
+        <svg class="uda-logo" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect width="36" height="36" rx="10" fill="#1d4d31" />
+          <circle cx="18" cy="18" r="11" stroke="#f6d57a" stroke-width="2" />
+          <path d="M12.5 22.5C12.5 16.8 16.7 12.5 23.5 12.5C23.5 19.3 19.2 23.5 12.5 23.5Z" fill="#7fd19f" />
+          <path d="M13 24L22.5 14.5" stroke="#ffffff" stroke-width="2" stroke-linecap="round" />
+        </svg>
+        <span>UDA Đông Á</span>
+      </div>
     </header>
 
     <div class="card">
@@ -351,7 +362,6 @@
 
       <div class="sub-actions">
         <button id="saveLogBtn" class="btn btn-primary" type="button">💾 Lưu vào Nhật ký</button>
-        <button id="exportJsonBtn" class="btn btn-soft" type="button">📤 Xuất JSON</button>
         <button id="clearBtn" class="btn btn-danger" type="button">🗑️ Xóa ảnh</button>
         <span id="saveStatus" class="save-status"></span>
       </div>
@@ -457,7 +467,6 @@
             <option value="11.9404,108.4583">Đà Lạt / Lâm Đồng</option>
             <option value="13.9833,108.0000">Pleiku / Gia Lai</option>
           </select>
-          <button id="gpsWeatherBtn" class="btn btn-soft" type="button">📍 Dùng GPS</button>
           <button id="refreshWeatherBtn" class="btn btn-primary" type="button">🔄 Cập nhật</button>
         </div>
       </div>
@@ -656,7 +665,7 @@
       box.innerHTML = logs.map((item, idx) => `
         <div class="log-item">
           <div>
-            <strong>${item.label}</strong> (${item.conf}%)
+            <strong>${item.label}</strong>
             <div class="meta-foot">${item.fileName} • ${item.trees} cây • Nhẹ ${item.mildDose} / Nặng ${item.severeDose} ml/g</div>
           </div>
           <div class="log-actions">
@@ -679,7 +688,6 @@
       const entry = {
         fileName: lastPrediction?.fileName || "chua_chan_doan.jpg",
         label: lastPrediction?.label || "Ghi chú vườn (chưa chẩn đoán)",
-        conf: lastPrediction?.conf || "0.0",
         trees: Math.max(1, Number(document.getElementById("mildTrees").value) || 100),
         mildDose: Math.max(0, Number(document.getElementById("mildDose").value) || 0),
         severeDose: Math.max(0, Number(document.getElementById("severeDose").value) || 0),
@@ -690,18 +698,6 @@
       setLogs(logs);
       renderLogs();
       saveStatus.textContent = "✅ Đã lưu vào Nhật ký.";
-    });
-
-    document.getElementById("exportJsonBtn").addEventListener("click", () => {
-      const payload = { exportedAt: new Date().toISOString(), lastPrediction, logs: getLogs() };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "bac_si_vuon_nhat_ky.json";
-      a.click();
-      URL.revokeObjectURL(url);
-      saveStatus.textContent = "📤 Đã xuất JSON.";
     });
 
     document.getElementById("clearLogBtn").addEventListener("click", () => {
@@ -734,8 +730,8 @@
       octx.drawImage(img, 0, 0, size, size);
       const { data } = octx.getImageData(0, 0, size, size);
 
-      let total = 0, green = 0, rustDust = 0, haloYellow = 0, necrosis = 0, pale = 0;
-      let necrosisCells = 0, rustCells = 0, paleCells = 0;
+      let total = 0, green = 0, rustPx = 0, necrosisPx = 0, palePx = 0;
+      let rustCells = 0, necrosisCells = 0, paleCells = 0;
 
       for (let gy = 0; gy < grid; gy++) {
         for (let gx = 0; gx < grid; gx++) {
@@ -748,41 +744,38 @@
               if (lum < 16) continue;
               total++; cTot++;
 
-              const isGreen = g > r + 12 && g > b + 6 && lum > 50;
-              const isNecrosis = lum < 115 && r >= g * 0.98 && r > b * 1.15 && (r - b) > 18;
-              const isHalo = r > 155 && g > 140 && b < 95 && Math.abs(r - g) < 55;
-              const isRustDust = r > 145 && g > 70 && g < 155 && b < 75 && r > g * 1.25 && !isHalo;
-              const isPaleSpot = lum > 150 && Math.abs(r - g) < 26 && Math.abs(g - b) < 32;
+              const isGreen = g > r + 10 && g > b + 6 && lum > 48;
+              const isRust = r >= 150 && g >= 85 && g <= 215 && b <= 115 && (r - b) >= 65 && r >= g * 0.96;
+              const isNecrosis = !isRust && lum < 105 && r >= b * 1.05 && (r - g) < 42;
+              const isPale = !isRust && !isNecrosis && lum > 165 && Math.abs(r - g) < 25;
 
               if (isGreen) green++;
-              if (isNecrosis) { necrosis++; cNec++; }
-              if (isHalo) haloYellow++;
-              if (isRustDust) { rustDust++; cRust++; }
-              if (isPaleSpot) { pale++; cPale++; }
+              if (isRust) { rustPx++; cRust++; }
+              if (isNecrosis) { necrosisPx++; cNec++; }
+              if (isPale) { palePx++; cPale++; }
             }
           }
           if (cTot > 0) {
-            if (cRust / cTot > 0.18 && cNec / cTot < 0.25) rustCells++;
-            if (cNec / cTot > 0.28) necrosisCells++;
-            if (cPale / cTot > 0.22) paleCells++;
+            if (cRust / cTot > 0.22) rustCells++;
+            if (cNec / cTot > 0.32) necrosisCells++;
+            if (cPale / cTot > 0.25) paleCells++;
           }
         }
       }
 
       total = Math.max(total, 1);
-      const necRatio = necrosis / total;
-      const rustRatio = rustDust / total;
-      const haloRatio = haloYellow / total;
-      const paleRatio = pale / total;
+      const rustRatio = rustPx / total;
+      const necRatio = necrosisPx / total;
+      const paleRatio = palePx / total;
 
-      const phomaScore = necRatio * 14.0 + necrosisCells * 0.55 + (necRatio > 0.12 && haloRatio > 0.08 ? haloRatio * 6.0 : 0);
-      const rustScore = rustRatio * 13.0 + rustCells * 0.65 - (necRatio > 0.18 ? necRatio * 7.5 : 0);
-      const cercosporaScore = paleRatio * 11.0 + paleCells * 0.55 + necRatio * 2.5;
-      const healthyScore = (green / total) * 4.5 - (necRatio + rustRatio + paleRatio) * 12.0;
+      const rustScore = rustRatio * 18.0 + rustCells * 0.55 - (necRatio > rustRatio * 1.25 ? necRatio * 6.0 : 0);
+      const phomaScore = necRatio * 15.0 + necrosisCells * 0.65 - (rustRatio > 0.25 ? rustRatio * 6.0 : 0);
+      const cercosporaScore = paleRatio * 11.0 + paleCells * 0.55;
+      const healthyScore = (green / total) * 4.5 - (rustRatio + necRatio + paleRatio) * 10.0;
 
       const raw = [healthyScore, rustScore, cercosporaScore, phomaScore];
       const m = Math.max(...raw);
-      const exps = raw.map((v) => Math.exp((v - m) * 1.15));
+      const exps = raw.map((v) => Math.exp((v - m) * 1.1));
       const sum = exps.reduce((a, b) => a + b, 0);
       return exps.map((v) => v / sum);
     }
@@ -814,7 +807,7 @@
       const top = ranked[0];
       const proto = PROTOCOLS[top.key] || PROTOCOLS["1_rust"];
 
-      resultLine.textContent = `Kết quả: ${top.label} (độ tin cậy ${(top.prob * 100).toFixed(1)}%)`;
+      resultLine.textContent = `Kết quả: ${top.label}`;
       resultSummary.textContent = proto.summary;
       saveStatus.textContent = "";
       [resultLine, resultSummary, treatmentSection].forEach((el) => el.classList.remove("hidden"));
@@ -822,7 +815,7 @@
 
       bars.innerHTML = ranked.map((r) => {
         const pct = (r.prob * 100).toFixed(1);
-        return `<div class="bar-row"><div class="bar-top"><span>${r.label}</span><strong>${pct}%</strong></div><div class="track"><div class="fill" style="width:${pct}%"></div></div></div>`;
+        return `<div class="bar-row"><div class="bar-top"><span>${r.label}</span></div><div class="track"><div class="fill" style="width:${pct}%"></div></div></div>`;
       }).join("");
 
       document.getElementById("mildHeading").textContent = proto.mildTitle;
@@ -847,9 +840,9 @@
       updateCalc("severe");
       setActiveCol(0, false);
 
-      lastPrediction = { key: top.key, fileName, label: top.label, conf: (top.prob * 100).toFixed(1) };
+      lastPrediction = { key: top.key, fileName, label: top.label };
       chatLog.innerHTML = "";
-      appendMsg("bot", `Đã nhận diện ${top.label} (${lastPrediction.conf}%). Bạn có thể hỏi thêm về cách pha, thời điểm phun hoặc đổi nhóm thuốc.`);
+      appendMsg("bot", `Đã nhận diện ${top.label}. Bạn có thể hỏi thêm về cách pha, thời điểm phun hoặc đổi nhóm thuốc.`);
       switchTask("diag");
     }
 
@@ -1007,13 +1000,6 @@
 
     document.getElementById("refreshWeatherBtn").addEventListener("click", () => { const c = getSelectedCoords(); loadWeather(c.lat, c.lon, c.label); });
     document.getElementById("weatherPreset").addEventListener("change", () => { const c = getSelectedCoords(); loadWeather(c.lat, c.lon, c.label); });
-    document.getElementById("gpsWeatherBtn").addEventListener("click", () => {
-      if (!navigator.geolocation) return;
-      navigator.geolocation.getCurrentPosition(
-        (pos) => loadWeather(pos.coords.latitude, pos.coords.longitude, "Vị trí GPS"),
-        () => { const c = getSelectedCoords(); loadWeather(c.lat, c.lon, c.label); }
-      );
-    });
 
     renderLogs();
     loadModel();
