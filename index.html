@@ -6,116 +6,153 @@
   <title>Bác Sĩ Vườn Đắk Lắk</title>
   <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.20.0/dist/tf.min.js"></script>
   <style>
+    :root {
+      --bg: #f3f7f4;
+      --card: #ffffff;
+      --ink: #1c2b20;
+      --muted: #4f6455;
+      --line: #dce6dd;
+      --green: #2f6f4e;
+      --green-dark: #1d4d31;
+      --green-soft: #e6f3ea;
+      --amber: #d9822b;
+      --amber-soft: #fff8ef;
+      --danger-soft: #fdebe9;
+      --danger: #b42318;
+    }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      padding: 20px 14px 56px;
-      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-      background: #f3f7f4;
-      color: #1c2b20;
+      padding: 18px 14px 56px;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
     }
     .wrap { max-width: 1000px; margin: 0 auto; }
     .banner {
-      background: #2f6f4e;
+      background: var(--green);
       color: #fff;
-      padding: 14px 20px;
+      padding: 15px 20px;
       border-radius: 14px;
       font-size: 16px;
-      font-weight: 600;
+      font-weight: 700;
       margin-bottom: 14px;
     }
     .tabs {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 10px;
       margin-bottom: 16px;
     }
     .tab {
-      border: 1px solid #d5e2d8;
-      background: #fff;
-      color: #264232;
-      padding: 12px 14px;
+      min-height: 46px;
+      border: 1px solid #cfe0d3;
+      background: var(--card);
+      color: var(--green-dark);
+      padding: 10px 12px;
       border-radius: 12px;
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 700;
       cursor: pointer;
     }
     .tab.active {
-      background: #2f6f4e;
+      background: var(--green);
       color: #fff;
-      border-color: #2f6f4e;
+      border-color: var(--green);
     }
     .card {
-      background: #fff;
-      border: 1px solid #dce6dd;
+      background: var(--card);
+      border: 1px solid var(--line);
       border-radius: 16px;
-      padding: 22px;
+      padding: 20px;
       box-shadow: 0 8px 24px rgba(22, 47, 30, 0.05);
       margin-bottom: 16px;
     }
     .status-chip {
-      display: inline-block;
-      background: #e6f3ea;
-      color: #1d6338;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--green-soft);
+      color: var(--green-dark);
       font-weight: 700;
-      font-size: 14px;
+      font-size: 13px;
       padding: 8px 14px;
       border-radius: 10px;
       margin-bottom: 16px;
     }
-    .status-chip.warn { background: #fef5dc; color: #945b00; }
+    .status-chip.warn { background: #fef5dc; color: #8c5300; }
 
-    .upload-dropzone {
-      border: 2px dashed #7aa889;
-      background: #f5faf6;
-      border-radius: 18px;
-      padding: 26px 20px;
-      text-align: center;
-      transition: all 0.18s ease;
+    /* Cụm chọn ảnh 2 ô lớn có icon */
+    .picker-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
       margin-bottom: 14px;
+      flex-wrap: wrap;
     }
-    .upload-dropzone.dragover {
-      background: #e6f4ea;
-      border-color: #2f6f4e;
-      transform: scale(1.005);
+    .picker-title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 800;
+      color: #16261c;
     }
-    .drop-title { font-size: 19px; font-weight: 800; color: #1d4d31; margin: 0 0 6px; }
-    .drop-sub { font-size: 14px; color: #4f6455; margin: 0 0 18px; }
-    .big-actions {
+    .btn-demo {
+      border: 0;
+      border-radius: 12px;
+      padding: 10px 16px;
+      background: #f6e7be;
+      color: #6b4e16;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .picker-cards {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 14px;
-      max-width: 680px;
-      margin: 0 auto;
+      border-radius: 18px;
     }
-    @media (max-width: 640px) {
-      .big-actions { grid-template-columns: 1fr; }
-      .upload-dropzone { padding: 20px 14px; }
-    }
-    .btn-giant {
-      min-height: 62px;
-      border-radius: 14px;
-      font-size: 17px;
-      font-weight: 800;
+    .picker-card {
+      min-height: 156px;
+      border-radius: 16px;
+      padding: 22px 16px;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 10px;
+      gap: 8px;
       cursor: pointer;
-      border: 2px solid transparent;
-      padding: 12px 18px;
+      transition: transform 0.14s ease, background 0.14s ease, border-color 0.14s ease;
     }
-    .btn-camera-giant { background: #2f6f4e; color: #fff; box-shadow: 0 6px 16px rgba(47, 111, 78, 0.22); }
-    .btn-upload-giant { background: #fff; color: #1d6338; border-color: #2f6f4e; }
-    .file-meta { margin-top: 14px; font-size: 14px; font-weight: 600; color: #364b3c; }
+    .picker-card:active { transform: scale(0.99); }
+    .picker-camera {
+      border: 2px dashed #10b981;
+      background: #eefcf6;
+      color: #0f764b;
+    }
+    .picker-library {
+      border: 2px dashed #cbd5e1;
+      background: #ffffff;
+      color: #1f2937;
+    }
+    .picker-icon { font-size: 34px; line-height: 1; }
+    .picker-label { font-size: 18px; font-weight: 800; }
+    .picker-hint { font-size: 12px; font-weight: 600; opacity: 0.85; }
+    .picker-card.dragover,
+    .picker-cards.dragover .picker-library {
+      background: #dff7ec;
+      border-color: #059669;
+    }
+    .file-meta {
+      margin-top: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #364b3c;
+    }
+    .sub-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
 
-    .picker-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 16px;
-    }
     .btn {
       border: 0;
       border-radius: 10px;
@@ -124,77 +161,78 @@
       font-size: 14px;
       cursor: pointer;
     }
-    .btn-primary { background: #2f6f4e; color: #fff; }
-    .btn-soft { background: #e6f0e8; color: #1d6338; }
-    .btn-danger { background: #fdebe9; color: #b42318; }
+    .btn-primary { background: var(--green); color: #fff; }
+    .btn-soft { background: #e6f0e8; color: var(--green-dark); }
+    .btn-danger { background: var(--danger-soft); color: var(--danger); }
+
     .preview-box {
       width: 100%;
       max-width: 680px;
-      border-radius: 16px;
+      border-radius: 14px;
       overflow: hidden;
-      border: 1px solid #dce6dd;
+      border: 1px solid var(--line);
       background: #f7faf8;
       display: none;
-      margin: 0 auto 12px;
+      margin: 16px auto 0;
     }
     .preview-box.show { display: block; }
-    .preview-box img { width: 100%; max-height: 400px; object-fit: cover; display: block; }
-    .result-line { margin-top: 14px; font-size: 20px; font-weight: 800; color: #1c2b20; }
-    .result-summary { margin-top: 6px; font-size: 14px; color: #46584b; max-width: 680px; }
+    .preview-box img { width: 100%; max-height: 380px; object-fit: cover; display: block; }
+
+    .result-line { margin-top: 16px; font-size: 20px; font-weight: 800; }
+    .result-summary { margin-top: 6px; font-size: 14px; color: var(--muted); max-width: 720px; }
     .result-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px; }
-    .save-status { font-size: 13px; font-weight: 700; color: #1d6338; }
+    .save-status { font-size: 13px; font-weight: 700; color: var(--green-dark); }
+
     .bars { margin-top: 14px; max-width: 680px; }
     .bar-row { margin-bottom: 8px; font-size: 13px; }
     .bar-top { display: flex; justify-content: space-between; margin-bottom: 3px; }
     .track { height: 7px; background: #edf2ed; border-radius: 999px; overflow: hidden; }
-    .fill { height: 100%; background: #2f6f4e; }
+    .fill { height: 100%; background: var(--green); }
 
     .mobile-swipe-bar {
       display: none;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-top: 14px;
-      margin-bottom: 8px;
+      margin-bottom: 10px;
       padding: 8px 10px;
       border-radius: 12px;
-      background: #fff;
-      border: 1px solid #dce6dd;
+      background: var(--card);
+      border: 1px solid var(--line);
     }
     .swipe-pills { display: flex; gap: 6px; flex: 1; }
     .swipe-pill {
       flex: 1;
-      border: 1px solid #d5e2d8;
+      min-height: 38px;
+      border: 1px solid #cfe0d3;
       background: #f5f9f6;
-      color: #264232;
-      padding: 8px 10px;
+      color: var(--green-dark);
       border-radius: 9px;
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
-      white-space: nowrap;
     }
-    .swipe-pill.active.mild { background: #2f6f4e; color: #fff; border-color: #2f6f4e; }
-    .swipe-pill.active.severe { background: #d9822b; color: #fff; border-color: #d9822b; }
+    .swipe-pill.active.mild { background: var(--green); color: #fff; border-color: var(--green); }
+    .swipe-pill.active.severe { background: var(--amber); color: #fff; border-color: var(--amber); }
     .swipe-arrows { display: flex; gap: 6px; }
     .arrow-btn {
-      width: 34px;
-      height: 34px;
+      width: 38px;
+      height: 38px;
       border-radius: 9px;
-      border: 1px solid #d5e2d8;
+      border: 1px solid #cfe0d3;
       background: #fff;
-      color: #1c2b20;
       font-weight: 800;
       cursor: pointer;
     }
 
     .treatment-grid {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 18px;
-      margin-top: 10px;
     }
     @media (max-width: 800px) {
+      .picker-cards { grid-template-columns: 1fr; }
+      .picker-card { min-height: 128px; }
       .mobile-swipe-bar { display: flex; }
       .treatment-grid {
         display: flex;
@@ -202,21 +240,18 @@
         scroll-snap-type: x mandatory;
         scroll-behavior: smooth;
         gap: 12px;
-        padding-bottom: 10px;
-        -webkit-overflow-scrolling: touch;
+        padding-bottom: 8px;
       }
-      .treatment-grid::-webkit-scrollbar { height: 6px; }
-      .treatment-grid::-webkit-scrollbar-thumb { background: #b8cbbd; border-radius: 999px; }
       .col-mild, .col-severe { flex: 0 0 92%; scroll-snap-align: start; }
     }
     .col-mild, .col-severe {
       border-radius: 16px;
       padding: 18px;
-      border: 1px solid #dce6dd;
+      border: 1px solid var(--line);
       background: #fbfdfb;
     }
-    .col-mild { border-top: 4px solid #2f6f4e; }
-    .col-severe { border-top: 4px solid #d9822b; background: #fffcf8; }
+    .col-mild { border-top: 4px solid var(--green); }
+    .col-severe { border-top: 4px solid var(--amber); background: var(--amber-soft); }
     .col-title {
       font-size: 18px;
       font-weight: 800;
@@ -226,11 +261,12 @@
       align-items: center;
       gap: 8px;
     }
-    .col-mild .col-title { color: #1d6338; }
+    .col-mild .col-title { color: var(--green-dark); }
     .col-severe .col-title { color: #9a4f0a; }
     .pill { font-size: 12px; padding: 4px 10px; border-radius: 999px; font-weight: 700; white-space: nowrap; }
-    .pill-mild { background: #e5f3ea; color: #1d6338; }
+    .pill-mild { background: var(--green-soft); color: var(--green-dark); }
     .pill-sev { background: #fde8d2; color: #9a4f0a; }
+
     .info-box {
       background: #fff;
       border: 1px solid #e4ece6;
@@ -239,12 +275,12 @@
       margin-bottom: 12px;
       line-height: 1.5;
     }
-    .info-box h4 { margin: 0 0 4px; font-size: 14px; color: #1c2b20; }
+    .info-box h4 { margin: 0 0 4px; font-size: 14px; }
     .info-box p { margin: 0; font-size: 14px; color: #445549; }
-    .calc-box { background: #fff; border: 1px solid #dce6dd; border-radius: 12px; padding: 14px; }
+    .calc-box { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
     .calc-box h4 { margin: 0 0 10px; font-size: 14px; }
-    .calc-inputs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
-    .calc-inputs label { display: flex; flex-direction: column; font-size: 12px; color: #4f6154; gap: 4px; }
+    .calc-inputs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
+    .calc-inputs label { display: flex; flex-direction: column; font-size: 12px; color: var(--muted); gap: 4px; }
     .calc-inputs input {
       width: 100%;
       padding: 8px;
@@ -253,20 +289,22 @@
       font-size: 14px;
       font-weight: 600;
     }
-    .calc-out { font-size: 13px; font-weight: 700; color: #264232; }
+    .calc-out { font-size: 13px; font-weight: 700; color: var(--green-dark); }
+
     .notice-box {
       margin-top: 14px;
       padding: 12px 16px;
       border-radius: 12px;
       background: #f5f8f6;
-      border: 1px solid #dce6dd;
+      border: 1px solid var(--line);
       font-size: 13px;
       color: #4a5c4f;
       line-height: 1.5;
     }
-    .hidden { display: none; }
+    .weather-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .weather-days { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 10px; }
     .log-item {
-      border: 1px solid #dce6dd;
+      border: 1px solid var(--line);
       border-radius: 12px;
       padding: 12px 14px;
       margin-bottom: 10px;
@@ -275,16 +313,16 @@
       justify-content: space-between;
       gap: 12px;
       align-items: center;
+      flex-wrap: wrap;
     }
     .log-actions { display: flex; align-items: center; gap: 8px; }
-    .meta-foot { font-size: 12px; color: #687a6d; margin-top: 6px; }
-    .weather-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; margin-bottom: 14px; }
-    .weather-days { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 10px; }
+    .meta-foot { font-size: 12px; color: #687a6d; margin-top: 8px; }
+    .hidden { display: none; }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <div class="banner">🌿 Hỗ trợ chẩn đoán bệnh lá cà phê, theo dõi thời tiết &amp; nhật ký vườn</div>
+    <div class="banner">🌿 Bác Sĩ Vườn Đắk Lắk — Chẩn đoán bệnh lá cà phê, thời tiết & nhật ký</div>
 
     <div class="tabs">
       <button class="tab active" data-tab="diag" type="button">🔬 Chẩn đoán</button>
@@ -296,20 +334,30 @@
       <div class="card">
         <div id="modelChip" class="status-chip">🤖 Đang kiểm tra model...</div>
 
-        <div id="dropzone" class="upload-dropzone">
-          <div class="drop-title">📸 Chụp ảnh hoặc tải ảnh lá cà phê lên đây</div>
-          <div class="drop-sub">Kéo thả ảnh vào khung hoặc bấm 1 trong 2 nút lớn bên dưới (ưu tiên mặt dưới lá / vùng đốm bệnh)</div>
-          <div class="big-actions">
-            <button id="cameraBtn" class="btn-giant btn-camera-giant" type="button">📷 Chụp ảnh lá</button>
-            <button id="uploadBtn" class="btn-giant btn-upload-giant" type="button">📁 Tải tệp ảnh lên</button>
-          </div>
-          <div id="fileMeta" class="file-meta">Chưa chọn ảnh nào</div>
-          <input id="fileInput" type="file" accept="image/*" hidden />
-          <input id="cameraInput" type="file" accept="image/*" capture="environment" hidden />
+        <div class="picker-head">
+          <h3 class="picker-title">🌿 Chụp hoặc chọn ảnh cây bệnh</h3>
+          <button id="demoBtn" class="btn-demo" type="button">▶️ Thử mẫu Demo</button>
         </div>
 
-        <div class="picker-row">
-          <button id="demoBtn" class="btn btn-soft" type="button">▶️ Thử mẫu Demo</button>
+        <div id="pickerDropWrap" class="picker-cards">
+          <button id="cameraBtn" class="picker-card picker-camera" type="button">
+            <span class="picker-icon" aria-hidden="true">📷</span>
+            <span class="picker-label">Chụp ảnh ngay</span>
+            <span class="picker-hint">🍃 Ưu tiên mặt dưới lá</span>
+          </button>
+
+          <button id="uploadBtn" class="picker-card picker-library" type="button">
+            <span class="picker-icon" aria-hidden="true">🖼️</span>
+            <span class="picker-label">Chọn từ thư viện</span>
+            <span class="picker-hint">📥 Hoặc kéo thả ảnh vào đây</span>
+          </button>
+        </div>
+
+        <div id="fileMeta" class="file-meta">📄 Chưa chọn ảnh nào</div>
+        <input id="fileInput" type="file" accept="image/*" hidden />
+        <input id="cameraInput" type="file" accept="image/*" capture="environment" hidden />
+
+        <div class="sub-actions">
           <button id="clearBtn" class="btn btn-danger" type="button">🗑️ Xóa ảnh</button>
         </div>
 
@@ -321,7 +369,7 @@
         <div id="resultSummary" class="result-summary hidden"></div>
         <div id="resultActions" class="result-actions hidden">
           <button id="saveLogBtn" class="btn btn-primary" type="button">💾 Lưu vào Nhật ký</button>
-          <button id="openLogBtn" class="btn btn-soft" type="button">📓 Xem Nhật ký</button>
+          <button id="openLogBtn" class="btn btn-soft" type="button">📓 Mở Nhật ký</button>
           <span id="saveStatus" class="save-status"></span>
         </div>
         <div id="bars" class="bars"></div>
@@ -329,14 +377,14 @@
       </div>
 
       <div id="treatmentSection" class="hidden">
-        <div class="mobile-swipe-bar" aria-label="Điều hướng phác đồ trên màn hình nhỏ">
+        <div class="mobile-swipe-bar" aria-label="Điều hướng 2 cột phác đồ trên màn hình nhỏ">
           <div class="swipe-pills">
             <button id="swipeMildBtn" class="swipe-pill mild active" type="button">🌿 Bệnh nhẹ</button>
             <button id="swipeSevereBtn" class="swipe-pill severe" type="button">🔥 Bệnh nặng</button>
           </div>
           <div class="swipe-arrows">
-            <button id="prevColBtn" class="arrow-btn" type="button" title="Trượt sang trái">‹</button>
-            <button id="nextColBtn" class="arrow-btn" type="button" title="Trượt sang phải">›</button>
+            <button id="prevColBtn" class="arrow-btn" type="button" title="Trượt trái">‹</button>
+            <button id="nextColBtn" class="arrow-btn" type="button" title="Trượt phải">›</button>
           </div>
         </div>
 
@@ -383,7 +431,7 @@
         </div>
 
         <div class="notice-box">
-          <strong>🛡️ Lưu ý an toàn &amp; pháp lý:</strong> Chỉ dùng thuốc BVTV nằm trong Danh mục được phép sử dụng tại Việt Nam, đối chiếu đúng nhãn và thời gian cách ly trước khi phun; không trộn lẫn nhiều loại thuốc lạ hoặc dùng thuốc cấm.
+          <strong>🛡️ Lưu ý an toàn & pháp lý:</strong> Chỉ sử dụng thuốc BVTV trong Danh mục được phép dùng tại Việt Nam, kiểm tra đúng phạm vi đăng ký trên nhãn và thời gian cách ly; không dùng thuốc cấm hoặc tự ý phối trộn nhiều loại lạ.
         </div>
       </div>
     </section>
@@ -392,11 +440,11 @@
       <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;">
         <div>
           <h3 style="margin:0;">🌦️ Thời tiết khu vực vườn</h3>
-          <div id="weatherLoc" class="meta-foot">Buôn Ma Thuột / Ea Kao, Đắk Lắk (12.67, 108.04)</div>
+          <div id="weatherLoc" class="meta-foot" style="margin-top:2px;">Ea Kao / Buôn Ma Thuột, Đắk Lắk (12.67, 108.04)</div>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:8px;">
           <select id="weatherPreset" style="padding:9px 12px;border-radius:10px;border:1px solid #c9d8cd;font-weight:600;">
-            <option value="12.6662,108.0382" selected>Buôn Ma Thuột / Đắk Lắk</option>
+            <option value="12.6662,108.0382" selected>Ea Kao / Buôn Ma Thuột, Đắk Lắk</option>
             <option value="11.9404,108.4583">Đà Lạt / Lâm Đồng</option>
             <option value="13.9833,108.0000">Pleiku / Gia Lai</option>
           </select>
@@ -437,18 +485,18 @@
 
     const PROTOCOLS = {
       "0_healthy": {
-        summary: "Phiến lá xanh đều, không thấy ổ bào tử vàng cam hay vết cháy/đốm hoại tử rõ rệt.",
-        mildTitle: "🌿 Duy trì & phòng ngừa", mildBadge: "Ổn định", mildPillShort: "🌿 Nhẹ / Duy trì",
+        summary: "Phiến lá xanh đều, chưa thấy ổ bào tử vàng cam hay vết cháy/đốm hoại tử rõ.",
+        mildTitle: "🌿 Duy trì & phòng ngừa", mildBadge: "Ổn định", mildPillShort: "🌿 Duy trì",
         severeTitle: "🔥 Chủ động mùa mưa", severeBadge: "Giữ tán", severePillShort: "🔥 Cao điểm",
         mild: {
-          drug: "Chưa cần thuốc đặc trị; ưu tiên NPK cân đối và phân hữu cơ hoai mục (có thể kết hợp nấm đối kháng Trichoderma cải tạo đất).",
-          mix: "Bón gốc hoặc bón lá trung-vi lượng (Ca, Mg, Zn, Bo) đúng liều nhà sản xuất, không lạm dụng đạm.",
-          spray: "Không phun thuốc hóa học khi cây khỏe; giữ thoát nước tốt và thăm vườn 1–2 tuần/lần.",
-          track: "Chụp lại nếu thấy chấm vàng cam mặt dưới lá, đốm tâm xám hoặc cháy mép."
+          drug: "Chưa cần thuốc đặc trị; ưu tiên NPK cân đối, hữu cơ hoai mục hoặc chế phẩm đối kháng Trichoderma cải tạo đất.",
+          mix: "Bón gốc hoặc bón lá trung-vi lượng (Ca, Mg, Zn, Bo) đúng liều nhãn, tránh dư đạm.",
+          spray: "Không phun hóa học khi cây khỏe; giữ thoát nước tốt và thăm vườn 1–2 tuần/lần.",
+          track: "Chụp lại nếu xuất hiện chấm vàng cam mặt dưới lá, đốm tâm xám hoặc cháy mép."
         },
         severe: {
-          drug: "Chế phẩm gốc đồng (Copper Hydroxide / Copper Oxychloride) hoặc chế phẩm sinh học nếu vườn bước vào cao điểm mưa ẩm.",
-          mix: "Pha loãng theo nhãn đăng ký cho cà phê, khuấy đều trước khi châm đủ bình.",
+          drug: "Chế phẩm gốc đồng (Copper Hydroxide / Copper Oxychloride) hoặc sinh học khi bước vào cao điểm mưa ẩm.",
+          mix: "Hòa loãng theo nhãn đăng ký cho cà phê, khuấy đều trước khi châm đủ bình.",
           spray: "Chỉ phun dự phòng ở vùng từng bùng phát dịch; tránh phun chồng chéo không cần thiết.",
           track: "Ghi nhật ký thời tiết và kiểm tra lại sau các đợt mưa kéo dài."
         }
@@ -458,32 +506,32 @@
         mildTitle: "🌿 Bệnh nhẹ", mildBadge: "Mức nhẹ", mildPillShort: "🌿 Bệnh nhẹ",
         severeTitle: "🔥 Bệnh nặng", severeBadge: "Ưu tiên", severePillShort: "🔥 Bệnh nặng",
         mild: {
-          drug: "Gốc đồng (Đồng hydroxide / Đồng oxychloride, ví dụ Norshield 86.2WG) hoặc Triazole liều thấp (Hexaconazole / Difenoconazole) đối chiếu nhãn.",
-          mix: "Hòa tan thuốc trong 1–2 L nước trước, đổ vào bình 20L, khuấy đều; không trộn nhiều loại lạ.",
+          drug: "Gốc đồng (Đồng hydroxide / Đồng oxychloride) hoặc Triazole liều thấp (Hexaconazole / Difenoconazole) đúng nhãn.",
+          mix: "Hòa tan trong 1–2 L nước trước, đổ vào bình 20L, khuấy đều; không trộn nhiều loại lạ.",
           spray: "Phun ướt đều mặt dưới lá vào sáng sớm/chiều mát, tránh trước mưa lớn.",
           track: "Chụp lại cùng 1 cành sau 7–10 ngày; nếu lan rộng thì chuyển sang mức Nặng."
         },
         severe: {
-          drug: "Thuốc lưu dẫn hoặc phối hợp Triazole + Strobilurin (ví dụ Azoxystrobin + Difenoconazole / Tebuconazole) đúng nhãn; tỉa cành bệnh nặng trước.",
+          drug: "Thuốc lưu dẫn hoặc phối hợp Triazole + Strobilurin (Azoxystrobin + Difenoconazole / Tebuconazole) đúng nhãn; tỉa cành bệnh nặng trước.",
           mix: "Đong theo liều cao nhất ghi trên nhãn (không vượt liều), thêm chất bám dính nếu nhãn cho phép.",
           spray: "Xịt kỹ cả mặt dưới lá và tán trong ẩm thấp; mang đầy đủ bảo hộ.",
-          track: "Kiểm tra sau 5–7 ngày; nếu phun nhắc lại thì đổi nhóm hoạt chất (FRAC) tránh kháng thuốc."
+          track: "Kiểm tra sau 5–7 ngày; nếu phun nhắc lại thì đổi nhóm hoạt chất tránh kháng thuốc."
         }
       },
       "2_cercospora": {
-        summary: "Đốm tròn nâu có tâm xám/sáng dần và viền đậm; thường gặp ở vườn ươm, cây non hoặc nắng gắt.",
+        summary: "Đốm tròn nâu có tâm xám/sáng dần và viền đậm; thường gặp ở vườn ươm hoặc cây non.",
         mildTitle: "🌿 Bệnh nhẹ", mildBadge: "Mức nhẹ", mildPillShort: "🌿 Bệnh nhẹ",
         severeTitle: "🔥 Bệnh nặng", severeBadge: "Ưu tiên", severePillShort: "🔥 Bệnh nặng",
         mild: {
-          drug: "Chế phẩm gốc đồng (Copper Hydroxide / Copper Oxychloride) hoặc Mancozeb liều nhẹ (đối chiếu phạm vi đăng ký trên nhãn).",
+          drug: "Chế phẩm gốc đồng (Copper Hydroxide / Copper Oxychloride) hoặc Mancozeb liều nhẹ đối chiếu nhãn.",
           mix: "Hòa tan kỹ với nước sạch trước khi đổ vào bình 20L, giữ khuấy đều khi phun.",
           spray: "Phun ướt đều hai mặt lá tầng dưới và vườn ươm vào sáng sớm/chiều mát.",
-          track: "Theo dõi sau 7 ngày; cân đối đạm–kali và điều chỉnh che bóng hợp lý."
+          track: "Theo dõi sau 7 ngày; cân đối đạm–kali và chỉnh che bóng hợp lý."
         },
         severe: {
-          drug: "Nhóm Triazole / Strobilurin (Difenoconazole, Hexaconazole hoặc Azoxystrobin) hoặc chế phẩm sinh học khi sát thu hoạch (đúng nhãn).",
-          mix: "Pha đúng liều tối đa cho phép ghi trên nhãn; cắt bỏ và tiêu hủy lá/cành nhiễm nặng trước khi phun.",
-          spray: "Xịt kỹ tán lá và chùm quả; tuân thủ thời gian cách ly nếu đang thu hái.",
+          drug: "Nhóm Triazole / Strobilurin (Difenoconazole, Hexaconazole hoặc Azoxystrobin) hoặc chế phẩm sinh học đúng nhãn.",
+          mix: "Pha đúng liều tối đa cho phép; cắt bỏ và tiêu hủy lá/cành nhiễm nặng trước khi phun.",
+          spray: "Xịt kỹ tán lá và chùm quả; tuân thủ thời gian cách ly khi thu hái.",
           track: "Đánh giá lại sau 5–7 ngày, luân phiên nhóm hoạt chất nếu tái phát."
         }
       },
@@ -492,13 +540,13 @@
         mildTitle: "🌿 Bệnh nhẹ", mildBadge: "Mức nhẹ", mildPillShort: "🌿 Bệnh nhẹ",
         severeTitle: "🔥 Bệnh nặng", severeBadge: "Ưu tiên", severePillShort: "🔥 Bệnh nặng",
         mild: {
-          drug: "Chế phẩm gốc đồng (như Norshield 86.2WG) hoặc thuốc trừ nấm tiếp xúc/lưu dẫn nhẹ đăng ký cho thán thư/cà phê.",
+          drug: "Chế phẩm gốc đồng hoặc thuốc trừ nấm tiếp xúc/lưu dẫn nhẹ đăng ký cho thán thư/cà phê.",
           mix: "Hòa loãng trước khi châm đủ bình 20L; khơi thông rãnh thoát nước quanh vườn.",
           spray: "Phun tập trung chóp lá, mép lá và cành non sau mưa khi lá ráo nước.",
           track: "Kiểm tra sau 7 ngày; bổ sung kali và trung-vi lượng giúp cứng mô lá."
         },
         severe: {
-          drug: "Phối hợp hoạt chất lưu dẫn mạnh (như Azoxystrobin hoặc Tebuconazole + Propiconazole / Difenoconazole) đúng nhãn; cắt cành khô mang bệnh.",
+          drug: "Phối hợp hoạt chất lưu dẫn mạnh (Azoxystrobin hoặc Tebuconazole + Propiconazole / Difenoconazole) đúng nhãn; cắt cành khô mang bệnh.",
           mix: "Pha theo liều mức nặng trên nhãn, đảm bảo độ bám dính; không tự ý cộng nhiều thuốc.",
           spray: "Phun kỹ toàn tán, cành và chùm quả; mang đầy đủ bảo hộ lao động.",
           track: "Theo dõi sau 5–7 ngày; đổi nhóm hoạt chất nếu cần phun nhắc lại."
@@ -506,29 +554,25 @@
       }
     };
 
+    const STORAGE_KEY = "bsv_daklak_logs_v1";
     let tfModel = null;
     let tfInputSize = 224;
     let lastPrediction = null;
     let weatherLoaded = false;
-    const STORAGE_KEY = "bsv_daklak_logs_v1";
+    let activeCol = 0;
 
     const chip = document.getElementById("modelChip");
     const footMeta = document.getElementById("footMeta");
-    const dropzone = document.getElementById("dropzone");
+    const pickerDropWrap = document.getElementById("pickerDropWrap");
+    const pickerCards = document.querySelectorAll(".picker-card");
     const fileMeta = document.getElementById("fileMeta");
     const fileInput = document.getElementById("fileInput");
-    const uploadBtn = document.getElementById("uploadBtn");
-    const cameraBtn = document.getElementById("cameraBtn");
     const cameraInput = document.getElementById("cameraInput");
-    const demoBtn = document.getElementById("demoBtn");
-    const clearBtn = document.getElementById("clearBtn");
     const previewBox = document.getElementById("previewBox");
     const preview = document.getElementById("preview");
     const resultLine = document.getElementById("resultLine");
     const resultSummary = document.getElementById("resultSummary");
     const resultActions = document.getElementById("resultActions");
-    const saveLogBtn = document.getElementById("saveLogBtn");
-    const openLogBtn = document.getElementById("openLogBtn");
     const saveStatus = document.getElementById("saveStatus");
     const bars = document.getElementById("bars");
     const treatmentSection = document.getElementById("treatmentSection");
@@ -537,12 +581,8 @@
     const colSevere = document.getElementById("colSevere");
     const swipeMildBtn = document.getElementById("swipeMildBtn");
     const swipeSevereBtn = document.getElementById("swipeSevereBtn");
-    const prevColBtn = document.getElementById("prevColBtn");
-    const nextColBtn = document.getElementById("nextColBtn");
     const canvas = document.getElementById("canvas");
     const ctx = canvas.getContext("2d", { willReadFrequently: true });
-
-    let activeCol = 0;
 
     function switchTab(target) {
       document.querySelectorAll(".tab").forEach((b) => b.classList.toggle("active", b.dataset.tab === target));
@@ -551,29 +591,23 @@
       });
       if (target === "log") renderLogs();
       if (target === "weather" && !weatherLoaded) {
-        const { lat, lon, label } = getSelectedCoords();
-        loadWeather(lat, lon, label);
+        const c = getSelectedCoords();
+        loadWeather(c.lat, c.lon, c.label);
       }
     }
-
-    document.querySelectorAll(".tab").forEach((btn) => {
-      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
-    });
-    openLogBtn.addEventListener("click", () => switchTab("log"));
+    document.querySelectorAll(".tab").forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+    document.getElementById("openLogBtn").addEventListener("click", () => switchTab("log"));
 
     function setActiveCol(idx, smooth = true) {
       activeCol = idx === 1 ? 1 : 0;
       swipeMildBtn.classList.toggle("active", activeCol === 0);
       swipeSevereBtn.classList.toggle("active", activeCol === 1);
-      const target = activeCol === 0 ? colMild : colSevere;
-      target.scrollIntoView({ behavior: smooth ? "smooth" : "auto", inline: "start", block: "nearest" });
+      (activeCol === 0 ? colMild : colSevere).scrollIntoView({ behavior: smooth ? "smooth" : "auto", inline: "start", block: "nearest" });
     }
-
     swipeMildBtn.addEventListener("click", () => setActiveCol(0));
     swipeSevereBtn.addEventListener("click", () => setActiveCol(1));
-    prevColBtn.addEventListener("click", () => setActiveCol(Math.max(0, activeCol - 1)));
-    nextColBtn.addEventListener("click", () => setActiveCol(Math.min(1, activeCol + 1)));
-
+    document.getElementById("prevColBtn").addEventListener("click", () => setActiveCol(Math.max(0, activeCol - 1)));
+    document.getElementById("nextColBtn").addEventListener("click", () => setActiveCol(Math.min(1, activeCol + 1)));
     treatmentGrid.addEventListener("scroll", () => {
       const mid = treatmentGrid.scrollLeft + treatmentGrid.clientWidth * 0.5;
       const nextIdx = mid >= colSevere.offsetLeft ? 1 : 0;
@@ -596,39 +630,23 @@
           ? `≈ ${totalL}L (${tanks} bình ${tank}L) • 0 ml/g (chưa cần phun thuốc)`
           : `≈ ${totalL}L (${tanks} bình ${tank}L) • ${totalDose} ml/g`;
     }
-
     ["mild", "severe"].forEach((p) => {
-      ["Trees", "Tank", "Dose"].forEach((f) => {
-        document.getElementById(p + f).addEventListener("input", () => updateCalc(p));
-      });
+      ["Trees", "Tank", "Dose"].forEach((f) => document.getElementById(p + f).addEventListener("input", () => updateCalc(p)));
       updateCalc(p);
     });
 
     function getLogs() {
-      try {
-        return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-      } catch (_) {
-        return [];
-      }
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); } catch (_) { return []; }
     }
-
     function setLogs(items) {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(items.slice(0, 50)));
-      updateLogCount();
-    }
-
-    function updateLogCount() {
       document.getElementById("logCount").textContent = String(getLogs().length);
     }
-
     function renderLogs() {
       const logs = getLogs();
-      updateLogCount();
+      document.getElementById("logCount").textContent = String(logs.length);
       const box = document.getElementById("logList");
-      if (!logs.length) {
-        box.textContent = "Chưa có bản ghi nào.";
-        return;
-      }
+      if (!logs.length) { box.textContent = "Chưa có bản ghi nào."; return; }
       box.innerHTML = logs.map((item, idx) => `
         <div class="log-item">
           <div>
@@ -637,34 +655,33 @@
           </div>
           <div class="log-actions">
             <span class="meta-foot">${item.time}</span>
-            <button class="btn btn-soft" type="button" onclick="deleteLog(${idx})">Xóa</button>
+            <button class="btn btn-soft" type="button" data-del="${idx}">🗑️ Xóa</button>
           </div>
         </div>
       `).join("");
+      box.querySelectorAll("[data-del]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const next = getLogs();
+          next.splice(Number(btn.dataset.del), 1);
+          setLogs(next);
+          renderLogs();
+        });
+      });
     }
 
-    window.deleteLog = function(idx) {
-      const logs = getLogs();
-      logs.splice(idx, 1);
-      setLogs(logs);
-      renderLogs();
-    };
-
-    saveLogBtn.addEventListener("click", () => {
+    document.getElementById("saveLogBtn").addEventListener("click", () => {
       if (!lastPrediction) return;
-      const entry = {
+      const logs = getLogs();
+      logs.unshift({
         ...lastPrediction,
         trees: Math.max(1, Number(document.getElementById("mildTrees").value) || 100),
         mildDose: Math.max(0, Number(document.getElementById("mildDose").value) || 0),
         severeDose: Math.max(0, Number(document.getElementById("severeDose").value) || 0),
         time: new Date().toLocaleString("vi-VN")
-      };
-      const logs = getLogs();
-      logs.unshift(entry);
+      });
       setLogs(logs);
-      saveStatus.textContent = "Đã lưu vào Nhật ký.";
+      saveStatus.textContent = "✅ Đã lưu vào Nhật ký.";
     });
-
     document.getElementById("clearLogBtn").addEventListener("click", () => {
       localStorage.removeItem(STORAGE_KEY);
       renderLogs();
@@ -680,11 +697,7 @@
         footMeta.textContent = `Manifest: ${manifest.weightsManifest?.[0]?.name || "model.json"} • ${shard}`;
 
         if (window.tf && manifest.modelTopology) {
-          try {
-            tfModel = await tf.loadLayersModel(url);
-          } catch (_) {
-            tfModel = await tf.loadGraphModel(url);
-          }
+          try { tfModel = await tf.loadLayersModel(url); } catch (_) { tfModel = await tf.loadGraphModel(url); }
           const shape = tfModel.inputs?.[0]?.shape;
           if (Array.isArray(shape) && shape[1] && shape[2]) {
             tfInputSize = shape[1];
@@ -695,26 +708,23 @@
           return;
         }
         chip.className = "status-chip warn";
-        chip.textContent = "⚠️ Manifest không phải TF.js chuẩn — đang dùng dự phòng cục bộ";
+        chip.textContent = "⚠️ Manifest không phải TF.js chuẩn — đang dùng dự phòng lưới cục bộ";
       } catch (e) {
         chip.className = "status-chip warn";
-        chip.textContent = "⚠️ Không tải được model.json — đang dùng dự phòng cục bộ";
+        chip.textContent = "⚠️ Không tải được model.json — đang dùng dự phòng lưới cục bộ";
         footMeta.textContent = "Manifest lỗi: " + e.message;
       }
     }
 
     function heuristicProbs(img) {
-      const size = 168;
+      const size = 168, grid = 7, cell = Math.floor(size / grid);
       const off = document.createElement("canvas");
       off.width = off.height = size;
       const octx = off.getContext("2d", { willReadFrequently: true });
       octx.drawImage(img, 0, 0, size, size);
       const { data } = octx.getImageData(0, 0, size, size);
 
-      let total = 0, green = 0, rust = 0, dark = 0, pale = 0;
-      const grid = 7, cell = Math.floor(size / grid);
-      let lesionCells = 0, rustCells = 0;
-
+      let total = 0, green = 0, rust = 0, dark = 0, pale = 0, lesionCells = 0, rustCells = 0;
       for (let gy = 0; gy < grid; gy++) {
         for (let gx = 0; gx < grid; gx++) {
           let cTot = 0, cRust = 0, cDark = 0, cPale = 0;
@@ -755,39 +765,29 @@
       let probs;
       if (tfModel) {
         const tensor = tf.tidy(() =>
-          tf.browser.fromPixels(img)
-            .resizeNearestNeighbor([tfInputSize, tfInputSize])
-            .toFloat()
-            .expandDims(0)
+          tf.browser.fromPixels(img).resizeNearestNeighbor([tfInputSize, tfInputSize]).toFloat().expandDims(0)
         );
         const out = tfModel.predict(tensor);
         const arr = await (Array.isArray(out) ? out[0].data() : out.data());
         probs = Array.from(arr).slice(0, 4);
         tensor.dispose();
-        if (Array.isArray(out)) out.forEach((x) => x.dispose());
-        else out.dispose();
+        if (Array.isArray(out)) out.forEach((x) => x.dispose()); else out.dispose();
       } else {
         probs = heuristicProbs(img);
       }
 
-      const ranked = CLASSES.map((c, idx) => ({ ...c, prob: probs[idx] ?? 0 }))
-        .sort((a, b) => b.prob - a.prob);
+      const ranked = CLASSES.map((c, i) => ({ ...c, prob: probs[i] ?? 0 })).sort((a, b) => b.prob - a.prob);
       const top = ranked[0];
       const proto = PROTOCOLS[top.key] || PROTOCOLS["1_rust"];
 
       resultLine.textContent = `Kết quả: ${top.label} (độ tin cậy ${(top.prob * 100).toFixed(1)}%)`;
       resultSummary.textContent = proto.summary;
       saveStatus.textContent = "";
-      resultLine.classList.remove("hidden");
-      resultSummary.classList.remove("hidden");
-      resultActions.classList.remove("hidden");
+      [resultLine, resultSummary, resultActions, treatmentSection].forEach((el) => el.classList.remove("hidden"));
 
       bars.innerHTML = ranked.map((r) => {
         const pct = (r.prob * 100).toFixed(1);
-        return `<div class="bar-row">
-          <div class="bar-top"><span>${r.label}</span><strong>${pct}%</strong></div>
-          <div class="track"><div class="fill" style="width:${pct}%"></div></div>
-        </div>`;
+        return `<div class="bar-row"><div class="bar-top"><span>${r.label}</span><strong>${pct}%</strong></div><div class="track"><div class="fill" style="width:${pct}%"></div></div></div>`;
       }).join("");
 
       document.getElementById("mildHeading").textContent = proto.mildTitle;
@@ -796,9 +796,6 @@
       document.getElementById("severeHeading").textContent = proto.severeTitle;
       document.getElementById("severePill").textContent = proto.severeBadge;
       swipeSevereBtn.textContent = proto.severePillShort;
-
-      document.getElementById("mildCalcTitle").textContent = `🧮 Tính nhanh (${proto.mildTitle.replace(/^🌿\s*/, "").toLowerCase()})`;
-      document.getElementById("severeCalcTitle").textContent = `🧮 Tính nhanh (${proto.severeTitle.replace(/^🔥\s*/, "").toLowerCase()})`;
 
       document.getElementById("mildDrug").textContent = proto.mild.drug;
       document.getElementById("mildMix").textContent = proto.mild.mix;
@@ -813,7 +810,6 @@
       document.getElementById("severeDose").value = top.doseSevere;
       updateCalc("mild");
       updateCalc("severe");
-      treatmentSection.classList.remove("hidden");
       setActiveCol(0, false);
 
       lastPrediction = { fileName, label: top.label, conf: (top.prob * 100).toFixed(1) };
@@ -821,8 +817,7 @@
 
     function handleFile(file) {
       if (!file) return;
-      const kb = (file.size / 1024).toFixed(0);
-      fileMeta.textContent = `Đã chọn: ${file.name} (${kb} KB)`;
+      fileMeta.textContent = `✅ Đã chọn: ${file.name} (${(file.size / 1024).toFixed(0)} KB)`;
       const url = URL.createObjectURL(file);
       preview.onload = async () => {
         previewBox.classList.add("show");
@@ -832,23 +827,24 @@
       preview.src = url;
     }
 
-    uploadBtn.addEventListener("click", () => fileInput.click());
-    cameraBtn.addEventListener("click", () => cameraInput.click());
+    document.getElementById("uploadBtn").addEventListener("click", () => fileInput.click());
+    document.getElementById("cameraBtn").addEventListener("click", () => cameraInput.click());
     fileInput.addEventListener("change", (e) => handleFile(e.target.files?.[0]));
     cameraInput.addEventListener("change", (e) => handleFile(e.target.files?.[0]));
 
-    ["dragenter", "dragover"].forEach((evt) => {
-      dropzone.addEventListener(evt, (e) => { e.preventDefault(); dropzone.classList.add("dragover"); });
-    });
-    ["dragleave", "drop"].forEach((evt) => {
-      dropzone.addEventListener(evt, (e) => { e.preventDefault(); dropzone.classList.remove("dragover"); });
-    });
-    dropzone.addEventListener("drop", (e) => {
+    ["dragenter", "dragover"].forEach((ev) => pickerDropWrap.addEventListener(ev, (e) => { e.preventDefault(); pickerDropWrap.classList.add("dragover"); }));
+    ["dragleave", "drop"].forEach((ev) => pickerDropWrap.addEventListener(ev, (e) => { e.preventDefault(); pickerDropWrap.classList.remove("dragover"); }));
+    pickerDropWrap.addEventListener("drop", (e) => {
       const f = e.dataTransfer?.files?.[0];
       if (f && f.type.startsWith("image/")) handleFile(f);
     });
+    pickerCards.forEach((card) => {
+      card.addEventListener("dragover", () => card.classList.add("dragover"));
+      card.addEventListener("dragleave", () => card.classList.remove("dragover"));
+      card.addEventListener("drop", () => card.classList.remove("dragover"));
+    });
 
-    demoBtn.addEventListener("click", () => {
+    document.getElementById("demoBtn").addEventListener("click", () => {
       const c = document.createElement("canvas");
       c.width = 320; c.height = 200;
       const g = c.getContext("2d");
@@ -859,37 +855,36 @@
         g.arc(55 + (i * 37) % 220, 42 + (i * 29) % 120, 10 + (i % 12), 0, Math.PI * 2);
         g.fill();
       }
-      fileMeta.textContent = "Đang dùng ảnh mẫu: mau_gi_sat_demo.png";
-      preview.onload = () => {
-        previewBox.classList.add("show");
-        predictImage(preview, "mau_gi_sat_demo.png");
-      };
+      fileMeta.textContent = "🧪 Đang dùng ảnh mẫu: mau_gi_sat_demo.png";
+      preview.onload = () => { previewBox.classList.add("show"); predictImage(preview, "mau_gi_sat_demo.png"); };
       preview.src = c.toDataURL("image/png");
     });
 
-    clearBtn.addEventListener("click", () => {
-      fileInput.value = "";
-      cameraInput.value = "";
-      fileMeta.textContent = "Chưa chọn ảnh nào";
+    document.getElementById("clearBtn").addEventListener("click", () => {
+      fileInput.value = ""; cameraInput.value = "";
+      fileMeta.textContent = "📄 Chưa chọn ảnh nào";
       saveStatus.textContent = "";
       preview.removeAttribute("src");
       previewBox.classList.remove("show");
-      resultLine.classList.add("hidden");
-      resultSummary.classList.add("hidden");
-      resultActions.classList.add("hidden");
-      treatmentSection.classList.add("hidden");
+      [resultLine, resultSummary, resultActions, treatmentSection].forEach((el) => el.classList.add("hidden"));
       bars.innerHTML = "";
       lastPrediction = null;
     });
 
-    async function loadWeather(lat = 12.6662, lon = 108.0382, label = "Buôn Ma Thuột / Ea Kao, Đắk Lắk") {
+    function getSelectedCoords() {
+      const [lat, lon] = document.getElementById("weatherPreset").value.split(",").map(Number);
+      const label = document.getElementById("weatherPreset").selectedOptions[0].textContent;
+      return { lat, lon, label };
+    }
+
+    async function loadWeather(lat, lon, label) {
       const locEl = document.getElementById("weatherLoc");
       const advEl = document.getElementById("weatherAdvice");
       const daysEl = document.getElementById("weatherDays");
       locEl.textContent = `${label} (${Number(lat).toFixed(2)}, ${Number(lon).toFixed(2)})`;
       advEl.textContent = "⏳ Đang lấy dữ liệu từ Open-Meteo...";
 
-      const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,precipitation,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FBangkok&forecast_days=3`;
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}¤t=temperature_2m,relative_humidity_2m,precipitation,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FBangkok&forecast_days=3`;
       try {
         const res = await fetch(url);
         if (!res.ok) throw new Error("HTTP " + res.status);
@@ -905,52 +900,37 @@
         const rainProb0 = d.precipitation_probability_max?.[0] ?? 0;
         const hum = cur.relative_humidity_2m ?? 0;
         if (rainProb0 >= 60 || (cur.precipitation ?? 0) > 0.5) {
-          advEl.innerHTML = `<strong>⚠️ Nguy cơ mưa cao (${rainProb0}%):</strong> Hạn chế phun thuốc ngay lúc này để tránh rửa trôi; chú ý thoát nước và theo dõi rỉ sắt/thán thư.`;
+          advEl.innerHTML = `<strong>⚠️ Nguy cơ mưa cao (${rainProb0}%):</strong> Hạn chế phun thuốc ngay để tránh rửa trôi; chú ý thoát nước.`;
         } else if (hum >= 85) {
-          advEl.innerHTML = `<strong>💧 Độ ẩm cao (${hum}%):</strong> Dễ phát sinh nấm lá; nếu cần phun, ưu tiên sáng sớm khi lá ráo sương và dùng chất bám dính đúng nhãn.`;
+          advEl.innerHTML = `<strong>💧 Độ ẩm cao (${hum}%):</strong> Dễ phát nấm lá; ưu tiên sáng sớm khi lá ráo sương.`;
         } else {
-          advEl.innerHTML = `<strong>✅ Khá thuận lợi:</strong> Xác suất mưa hôm nay ${rainProb0}%. Có thể phun vào sáng sớm hoặc chiều mát nếu vườn có dấu hiệu bệnh.`;
+          advEl.innerHTML = `<strong>✅ Khá thuận lợi:</strong> Xác suất mưa hôm nay ${rainProb0}%. Có thể phun sáng sớm hoặc chiều mát nếu cần.`;
         }
 
         daysEl.innerHTML = (d.time || []).map((date, i) => `
           <div class="info-box" style="margin-bottom:0;">
             <h4>📅 ${date}</h4>
             <p>Cao/Thấp: <strong>${d.temperature_2m_max?.[i]}°</strong> / ${d.temperature_2m_min?.[i]}°C</p>
-            <p>Xác suất mưa: <strong>${d.precipitation_probability_max?.[i] ?? 0}%</strong></p>
+            <p>Mưa: <strong>${d.precipitation_probability_max?.[i] ?? 0}%</strong></p>
           </div>
         `).join("");
         weatherLoaded = true;
       } catch (err) {
-        advEl.innerHTML = `<strong>⚠️ Không tải được thời tiết:</strong> ${err.message}. Kiểm tra mạng hoặc thử bấm Cập nhật lại.`;
+        advEl.innerHTML = `<strong>⚠️ Không tải được thời tiết:</strong> ${err.message}.`;
       }
     }
 
-    function getSelectedCoords() {
-      const [lat, lon] = document.getElementById("weatherPreset").value.split(",").map(Number);
-      const label = document.getElementById("weatherPreset").selectedOptions[0].textContent;
-      return { lat, lon, label };
-    }
-
-    document.getElementById("refreshWeatherBtn").addEventListener("click", () => {
-      const { lat, lon, label } = getSelectedCoords();
-      loadWeather(lat, lon, label);
-    });
-    document.getElementById("weatherPreset").addEventListener("change", () => {
-      const { lat, lon, label } = getSelectedCoords();
-      loadWeather(lat, lon, label);
-    });
+    document.getElementById("refreshWeatherBtn").addEventListener("click", () => { const c = getSelectedCoords(); loadWeather(c.lat, c.lon, c.label); });
+    document.getElementById("weatherPreset").addEventListener("change", () => { const c = getSelectedCoords(); loadWeather(c.lat, c.lon, c.label); });
     document.getElementById("gpsWeatherBtn").addEventListener("click", () => {
       if (!navigator.geolocation) return;
       navigator.geolocation.getCurrentPosition(
-        (pos) => loadWeather(pos.coords.latitude, pos.coords.longitude, "Vị trí GPS của bạn"),
-        () => {
-          const { lat, lon, label } = getSelectedCoords();
-          loadWeather(lat, lon, label);
-        }
+        (pos) => loadWeather(pos.coords.latitude, pos.coords.longitude, "Vị trí GPS"),
+        () => { const c = getSelectedCoords(); loadWeather(c.lat, c.lon, c.label); }
       );
     });
 
-    updateLogCount();
+    document.getElementById("logCount").textContent = String(getLogs().length);
     loadModel();
   </script>
 </body>
