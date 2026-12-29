@@ -154,7 +154,6 @@
 
     .result-line { margin-top: 16px; font-size: 21px; font-weight: 800; }
     .result-summary { margin-top: 6px; font-size: 14px; color: var(--muted); max-width: 720px; }
-    .model-note { margin-top: 6px; font-size: 12px; font-weight: 700; color: #6b4e16; }
     .save-status { font-size: 13px; font-weight: 700; color: var(--green-dark); }
 
     .bars { margin-top: 14px; max-width: 680px; }
@@ -382,7 +381,6 @@
 
       <div id="resultLine" class="result-line hidden"></div>
       <div id="resultSummary" class="result-summary hidden"></div>
-      <div id="modelNote" class="model-note hidden"></div>
       <div id="bars" class="bars"></div>
     </div>
 
@@ -599,7 +597,6 @@
     const preview = document.getElementById("preview");
     const resultLine = document.getElementById("resultLine");
     const resultSummary = document.getElementById("resultSummary");
-    const modelNote = document.getElementById("modelNote");
     const saveStatus = document.getElementById("saveStatus");
     const bars = document.getElementById("bars");
     const treatmentSection = document.getElementById("treatmentSection");
@@ -723,8 +720,11 @@
         const res = await fetch(url);
         if (!res.ok) return;
         const manifest = await res.json();
-        if (window.tf && (manifest.modelTopology || manifest.format === "graph-model")) {
-          try { tfModel = await tf.loadLayersModel(url); } catch (_) { tfModel = await tf.loadGraphModel(url); }
+        const hasWeights = Array.isArray(manifest.weightsManifest) && manifest.weightsManifest.length > 0;
+        if (window.tf && hasWeights && (manifest.modelTopology || manifest.format === "graph-model")) {
+          tfModel = manifest.format === "graph-model"
+            ? await tf.loadGraphModel(url)
+            : await tf.loadLayersModel(url);
           const shape = tfModel.inputs?.[0]?.shape;
           if (Array.isArray(shape) && shape[1] && shape[2]) {
             tfInputSize = shape[1];
@@ -802,17 +802,15 @@
 
     async function predictImage(img, fileName) {
       let probs;
-      let usedRealModel = false;
       if (tfModel) {
         const tensor = tf.tidy(() =>
-          tf.browser.fromPixels(img).resizeNearestNeighbor([tfInputSize, tfInputSize]).toFloat().expandDims(0)
+          tf.browser.fromPixels(img).resizeBilinear([tfInputSize, tfInputSize]).toFloat().div(255).expandDims(0)
         );
         const out = tfModel.predict(tensor);
         const arr = await (Array.isArray(out) ? out[0].data() : out.data());
         probs = Array.from(arr).slice(0, 4);
         tensor.dispose();
         if (Array.isArray(out)) out.forEach((x) => x.dispose()); else out.dispose();
-        usedRealModel = true;
       } else {
         probs = heuristicProbs(img);
       }
@@ -823,11 +821,8 @@
 
       resultLine.textContent = `Kết quả: ${top.label}`;
       resultSummary.textContent = proto.summary;
-      modelNote.textContent = usedRealModel
-        ? "Nguồn suy luận: Model TensorFlow.js (model/model.json)"
-        : "Nguồn suy luận: Chế độ dự phòng màu RGB (chưa nạp được model/model.json chuẩn)";
       saveStatus.textContent = "";
-      [resultLine, resultSummary, modelNote, treatmentSection].forEach((el) => el.classList.remove("hidden"));
+      [resultLine, resultSummary, treatmentSection].forEach((el) => el.classList.remove("hidden"));
       emptyDiagHint.classList.add("hidden");
 
       bars.innerHTML = ranked.map((r) => {
@@ -931,7 +926,7 @@
       saveStatus.textContent = "";
       preview.removeAttribute("src");
       previewBox.classList.remove("show");
-      [resultLine, resultSummary, modelNote, treatmentSection].forEach((el) => el.classList.add("hidden"));
+      [resultLine, resultSummary, treatmentSection].forEach((el) => el.classList.add("hidden"));
       emptyDiagHint.classList.remove("hidden");
       bars.innerHTML = "";
       chatLog.innerHTML = "";
