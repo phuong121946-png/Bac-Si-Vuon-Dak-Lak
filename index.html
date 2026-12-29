@@ -277,6 +277,29 @@
       color: var(--ink);
     }
 
+    .weather-box {
+      margin-top: 12px;
+      line-height: 1.7;
+    }
+    .weather-warn {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--warn-soft);
+      color: var(--warn);
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    .weather-ok {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
     .log-item {
       border-top: 1px solid var(--border);
       padding: 10px 0;
@@ -404,7 +427,7 @@
         <div class="row" style="margin-top:0;">
           <button id="weather-btn" class="btn" type="button">Cập nhật thời tiết Đắk Lắk</button>
         </div>
-        <div id="weather-out" style="margin-top:12px;">Chưa tải dữ liệu thời tiết.</div>
+        <div id="weather-out" class="weather-box">Chưa tải dữ liệu thời tiết.</div>
       </div>
     </section>
 
@@ -787,21 +810,70 @@
       renderLogs();
     });
 
+    function pickNearestHourly(hourly) {
+      if (!hourly || !Array.isArray(hourly.time) || !hourly.time.length) return null;
+      const now = Date.now();
+      let bestIdx = 0;
+      let bestDiff = Infinity;
+      hourly.time.forEach((t, i) => {
+        const ms = Date.parse(t);
+        if (!Number.isNaN(ms)) {
+          const diff = Math.abs(ms - now);
+          if (diff < bestDiff) {
+            bestDiff = diff;
+            bestIdx = i;
+          }
+        }
+      });
+      return {
+        time: hourly.time[bestIdx],
+        temp: hourly.temperature_2m ? hourly.temperature_2m[bestIdx] : null,
+        hum: hourly.relative_humidity_2m ? hourly.relative_humidity_2m[bestIdx] : null,
+        rain: hourly.precipitation ? hourly.precipitation[bestIdx] : 0
+      };
+    }
+
     async function loadWeather() {
       const out = document.getElementById("weather-out");
       out.textContent = "Đang tải dữ liệu Open-Meteo (Buôn Ma Thuột / Đắk Lắk)...";
       try {
-        const url = "https://api.open-meteo.com/v1/forecast?latitude=12.6667&longitude=108.05¤t=temperature_2m,relative_humidity_2m,precipitation&timezone=Asia%2FBangkok";
-        const res = await fetch(url);
+        const url = "https://api.open-meteo.com/v1/forecast?latitude=12.6667&longitude=108.05¤t=temperature_2m,relative_humidity_2m,precipitation&hourly=temperature_2m,relative_humidity_2m,precipitation&timezone=Asia%2FBangkok";
+        const res = await fetch(url, { cache: "no-store" });
         const data = await res.json();
+
+        if (!res.ok || data.error) {
+          out.innerHTML = `<div class="weather-warn">API thời tiết báo lỗi: ${data.reason || "HTTP " + res.status}</div>`;
+          return;
+        }
+
         const cur = data.current || {};
+        const hourlyFallback = pickNearestHourly(data.hourly);
+
+        const temp = cur.temperature_2m ?? (hourlyFallback ? hourlyFallback.temp : null);
+        const hum = cur.relative_humidity_2m ?? (hourlyFallback ? hourlyFallback.hum : null);
+        const rain = cur.precipitation ?? (hourlyFallback ? hourlyFallback.rain : 0);
+        const timeText = cur.time || (hourlyFallback ? hourlyFallback.time : "");
+        const sourceNote = (cur.temperature_2m == null && hourlyFallback) ? " (dự phòng theo giờ gần nhất)" : "";
+
+        if (temp == null && hum == null) {
+          out.innerHTML = `<div class="weather-warn">Open-Meteo chưa trả về nhiệt độ/độ ẩm lúc này, thử bấm cập nhật lại sau ít phút.</div>`;
+          return;
+        }
+
+        const rainNum = Number(rain) || 0;
+        const adviceHtml = rainNum > 0
+          ? `<div class="weather-warn">🌧️ Đang có mưa (${rainNum} mm) — tạm hoãn phun thuốc để tránh rửa trôi.</div>`
+          : `<div class="weather-ok">✅ Hiện chưa có mưa — có thể đối chiếu gió & nắng trước khi phun.</div>`;
+
         out.innerHTML = `
-          <div>Nhiệt độ: <strong>${cur.temperature_2m ?? "?"}°C</strong></div>
-          <div>Độ ẩm: <strong>${cur.relative_humidity_2m ?? "?"}%</strong></div>
-          <div>Lượng mưa hiện tại: <strong>${cur.precipitation ?? 0} mm</strong></div>
+          <div>Nhiệt độ: <strong>${temp ?? "N/A"}°C</strong></div>
+          <div>Độ ẩm: <strong>${hum ?? "N/A"}%</strong></div>
+          <div>Lượng mưa hiện tại: <strong>${rainNum} mm</strong></div>
+          <div style="color:var(--muted); font-size:0.84rem; margin-top:4px;">Cập nhật: ${timeText || "Vừa xong"}${sourceNote}</div>
+          ${adviceHtml}
         `;
-      } catch {
-        out.textContent = "Không tải được thời tiết lúc này.";
+      } catch (err) {
+        out.innerHTML = `<div class="weather-warn">Không tải được thời tiết lúc này (${err && err.message ? err.message : "lỗi mạng"}).</div>`;
       }
     }
 
