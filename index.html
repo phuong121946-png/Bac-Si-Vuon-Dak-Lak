@@ -15,6 +15,8 @@
       --accent-soft: #e6f0ea;
       --warn: #b45309;
       --warn-soft: #fef3c7;
+      --err: #b91c1c;
+      --err-soft: #fee2e2;
       --border: #dce4dc;
       --radius: 14px;
     }
@@ -39,7 +41,7 @@
       margin-bottom: 14px;
     }
     header h1 { margin: 0 0 4px; font-size: 1.35rem; }
-    header p { margin: 0; font-size: 0.9rem; opacity: 0.92; }
+    header p { margin: 0; opacity: 0.92; font-size: 0.92rem; }
     .tabs {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -75,3 +77,61 @@
       border-radius: 999px;
       font-size: 0.85rem;
       font-weight: 600;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .status.warn { background: var(--warn-soft); color: var(--warn); }
+    .status.err { background: var(--err-soft); color: var(--err); }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 12px; }
+    button.btn {
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.btn.secondary {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    img.preview {
+      max-width: 100%;
+      max-height: 280px;
+      border-radius: 12px;
+      margin-top: 12px;
+      display: none;
+      border: 1px solid var(--border);
+    }
+    .log-item {
+      border-top: 1px solid var(--border);
+      padding: 10px 0;
+      font-size: 0.92rem;
+    }
+    .log-item:first-child { border-top: none; }
+    #fatal-box {
+      display: none;
+      background: var(--err-soft);
+      color: var(--err);
+      border: 1px solid #fca5a5;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      white-space: pre-wrap;
+      font-size: 0.88rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>Bác Sĩ Vườn Đắk Lắk</h1>
+      <p>Hỗ trợ chẩn đoán bệnh lá cà phê, theo dõi thời tiết & nhật ký vườn</p>
+    </header>
+
+    <div id="fatal-box"></div>
+
+    <div class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="diag">Chẩn đoán</button>
+      <button class="tab-btn" data-tab="weather">Thời
