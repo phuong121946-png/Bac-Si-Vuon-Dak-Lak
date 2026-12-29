@@ -127,11 +127,234 @@
   <div class="app">
     <header>
       <h1>Bác Sĩ Vườn Đắk Lắk</h1>
-      <p>Hỗ trợ chẩn đoán bệnh lá cà phê, theo dõi thời tiết & nhật ký vườn</p>
+      <p>Hỗ trợ chẩn đoán bệnh lá cà phê, theo dõi thời tiết &amp; nhật ký vườn</p>
     </header>
 
     <div id="fatal-box"></div>
 
     <div class="tabs" role="tablist">
       <button class="tab-btn active" data-tab="diag">Chẩn đoán</button>
-      <button class="tab-btn" data-tab="weather">Thời
+      <button class="tab-btn" data-tab="weather">Thời tiết</button>
+      <button class="tab-btn" data-tab="log">Nhật ký</button>
+    </div>
+
+    <section id="panel-diag" class="panel active">
+      <div class="card">
+        <span id="model-status" class="status warn">Đang kiểm tra mô hình AI...</span>
+        <div class="row">
+          <input id="img-input" type="file" accept="image/*" />
+          <button id="demo-btn" class="btn secondary" type="button">▶ Thử mẫu Demo</button>
+        </div>
+        <img id="preview" class="preview" alt="Ảnh lá cà phê" />
+        <div id="diag-result" style="margin-top:12px; font-weight:600;"></div>
+        <div class="row">
+          <button id="save-log-btn" class="btn" type="button" disabled>Lưu vào Nhật ký</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="panel-weather" class="panel">
+      <div class="card">
+        <div class="row" style="margin-top:0;">
+          <button id="weather-btn" class="btn" type="button">Cập nhật thời tiết Đắk Lắk</button>
+        </div>
+        <div id="weather-out" style="margin-top:12px;">Chưa tải dữ liệu thời tiết.</div>
+      </div>
+    </section>
+
+    <section id="panel-log" class="panel">
+      <div class="card">
+        <div class="row" style="margin-top:0; justify-content:space-between;">
+          <strong>Nhật ký đã lưu</strong>
+          <button id="clear-log-btn" class="btn secondary" type="button">Xóa hết</button>
+        </div>
+        <div id="log-list" style="margin-top:10px;">Chưa có ghi nhận nào.</div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const MODEL_URL = "./model/model.json";
+    const LOG_KEY = "bs_vuon_dak_lak_logs_v1";
+    const LABELS = [
+      "Lá khỏe mạnh",
+      "Rỉ sắt cà phê",
+      "Đốm mắt cua",
+      "Thán thư / Cháy lá"
+    ];
+
+    let model = null;
+    let lastPrediction = null;
+
+    function showFatal(msg) {
+      const box = document.getElementById("fatal-box");
+      if (!box) return;
+      box.style.display = "block";
+      box.textContent = "Lỗi trang: " + msg;
+    }
+
+    window.addEventListener("error", (e) => {
+      showFatal((e.message || "Lỗi không xác định") + " (dòng " + (e.lineno || "?") + ")");
+    });
+    window.addEventListener("unhandledrejection", (e) => {
+      showFatal(e.reason && e.reason.message ? e.reason.message : String(e.reason));
+    });
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        const target = document.getElementById("panel-" + btn.dataset.tab);
+        if (target) target.classList.add("active");
+      });
+    });
+
+    async function loadModel() {
+      const statusEl = document.getElementById("model-status");
+      if (typeof tf === "undefined" || !tf.loadLayersModel) {
+        statusEl.className = "status err";
+        statusEl.textContent = "Không tải được thư viện TensorFlow.js";
+        return;
+      }
+      try {
+        await tf.ready();
+        model = await tf.loadLayersModel(MODEL_URL);
+        statusEl.className = "status";
+        statusEl.textContent = "AI đã sẵn sàng (MobileNetV2 + Rescaling)";
+      } catch (err) {
+        statusEl.className = "status err";
+        statusEl.textContent = "Chưa nạp được mô hình: " + (err && err.message ? err.message : err);
+      }
+    }
+
+    async function runDiagnosis(imgEl) {
+      const outEl = document.getElementById("diag-result");
+      const saveBtn = document.getElementById("save-log-btn");
+      if (!model) {
+        outEl.textContent = "Mô hình chưa sẵn sàng để chẩn đoán.";
+        return;
+      }
+      outEl.textContent = "Đang phân tích ảnh...";
+      try {
+        const inputShape = (model.inputs && model.inputs[0] && model.inputs[0].shape) || [null, 224, 224, 3];
+        const h = inputShape[1] || 224;
+        const w = inputShape[2] || 224;
+
+        const probs = await tf.tidy(() => {
+          const tensor = tf.browser.fromPixels(imgEl)
+            .resizeBilinear([h, w])
+            .toFloat()
+            .expandDims(0);
+          const pred = model.predict(tensor);
+          const outTensor = Array.isArray(pred) ? pred[0] : pred;
+          return Array.from(outTensor.dataSync());
+        });
+
+        let bestIdx = 0;
+        for (let i = 1; i < probs.length; i++) {
+          if (probs[i] > probs[bestIdx]) bestIdx = i;
+        }
+        const label = LABELS[bestIdx] || ("Nhóm #" + bestIdx);
+        const conf = ((probs[bestIdx] || 0) * 100).toFixed(1);
+        lastPrediction = {
+          time: new Date().toLocaleString("vi-VN"),
+          label,
+          conf
+        };
+        outEl.textContent = `Kết quả: ${label} (độ tin cậy ${conf}%)`;
+        saveBtn.disabled = false;
+      } catch (err) {
+        outEl.textContent = "Lỗi khi dự đoán: " + (err && err.message ? err.message : err);
+      }
+    }
+
+    function drawDemoCanvas() {
+      const c = document.createElement("canvas");
+      c.width = 224;
+      c.height = 224;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#2d6a4f";
+      ctx.fillRect(0, 0, 224, 224);
+      ctx.fillStyle = "#d97706";
+      ctx.beginPath();
+      ctx.arc(112, 112, 42, 0, Math.PI * 2);
+      ctx.fill();
+      return c.toDataURL("image/png");
+    }
+
+    document.getElementById("img-input").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const img = document.getElementById("preview");
+      img.src = URL.createObjectURL(file);
+      img.style.display = "block";
+      img.onload = () => runDiagnosis(img);
+    });
+
+    document.getElementById("demo-btn").addEventListener("click", () => {
+      const img = document.getElementById("preview");
+      img.src = drawDemoCanvas();
+      img.style.display = "block";
+      img.onload = () => runDiagnosis(img);
+    });
+
+    function getLogs() {
+      try {
+        return JSON.parse(localStorage.getItem(LOG_KEY) || "[]");
+      } catch {
+        return [];
+      }
+    }
+
+    function renderLogs() {
+      const logs = getLogs();
+      const box = document.getElementById("log-list");
+      if (!logs.length) {
+        box.textContent = "Chưa có ghi nhận nào.";
+        return;
+      }
+      box.innerHTML = logs
+        .map((item) => `<div class="log-item"><strong>${item.label}</strong> (${item.conf}%) — <span style="color:var(--muted)">${item.time}</span></div>`)
+        .join("");
+    }
+
+    document.getElementById("save-log-btn").addEventListener("click", () => {
+      if (!lastPrediction) return;
+      const logs = getLogs();
+      logs.unshift(lastPrediction);
+      localStorage.setItem(LOG_KEY, JSON.stringify(logs.slice(0, 50)));
+      renderLogs();
+      alert("Đã lưu vào Nhật ký.");
+    });
+
+    document.getElementById("clear-log-btn").addEventListener("click", () => {
+      localStorage.removeItem(LOG_KEY);
+      renderLogs();
+    });
+
+    async function loadWeather() {
+      const out = document.getElementById("weather-out");
+      out.textContent = "Đang tải dữ liệu Open-Meteo (Buôn Ma Thuột / Đắk Lắk)...";
+      try {
+        const url = "https://api.open-meteo.com/v1/forecast?latitude=12.6667&longitude=108.05&current=temperature_2m,relative_humidity_2m,precipitation&timezone=Asia%2FBangkok";
+        const res = await fetch(url);
+        const data = await res.json();
+        const cur = data.current || {};
+        out.innerHTML = `
+          <div>Nhiệt độ: <strong>${cur.temperature_2m ?? "?"}°C</strong></div>
+          <div>Độ ẩm: <strong>${cur.relative_humidity_2m ?? "?"}%</strong></div>
+          <div>Lượng mưa hiện tại: <strong>${cur.precipitation ?? 0} mm</strong></div>
+        `;
+      } catch {
+        out.textContent = "Không tải được thời tiết lúc này.";
+      }
+    }
+
+    document.getElementById("weather-btn").addEventListener("click", loadWeather);
+
+    renderLogs();
+    loadModel();
+  </script>
+</body>
+</html>
