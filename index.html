@@ -29,9 +29,9 @@
       line-height: 1.5;
     }
     .app {
-      max-width: 720px;
+      max-width: 760px;
       margin: 0 auto;
-      padding: 16px 16px 40px;
+      padding: 16px 16px 44px;
     }
     header {
       background: var(--accent);
@@ -82,6 +82,56 @@
     }
     .status.warn { background: var(--warn-soft); color: var(--warn); }
     .status.err { background: var(--err-soft); color: var(--err); }
+
+    /* 2 khung đầu vào: Chụp hình & Up hình */
+    .input-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 12px;
+    }
+    @media (max-width: 600px) {
+      .input-grid { grid-template-columns: 1fr; }
+    }
+    .pick-box {
+      border: 1.5px dashed #9bb8a8;
+      background: #f9fbf9;
+      border-radius: 14px;
+      padding: 16px 14px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .pick-box:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .pick-ico { font-size: 1.9rem; line-height: 1; }
+    .pick-title { font-weight: 700; font-size: 1rem; }
+    .pick-sub { font-size: 0.84rem; color: var(--muted); }
+
+    .cam-box {
+      display: none;
+      margin-top: 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      background: #111827;
+      color: #fff;
+    }
+    .cam-box video {
+      width: 100%;
+      max-height: 300px;
+      border-radius: 10px;
+      background: #000;
+      object-fit: cover;
+    }
+
     .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 12px; }
     button.btn {
       border: none;
@@ -98,12 +148,137 @@
     }
     img.preview {
       max-width: 100%;
-      max-height: 280px;
+      max-height: 290px;
       border-radius: 12px;
       margin-top: 12px;
       display: none;
       border: 1px solid var(--border);
     }
+
+    /* Kết quả + 2 khung Nặng / Nhẹ + trượt ngang */
+    .result-box {
+      display: none;
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: #f4f7f5;
+      border: 1px solid var(--border);
+    }
+    .severity-wrap {
+      display: none;
+      margin-top: 14px;
+    }
+    .severity-head-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .severity-grid {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      padding-bottom: 6px;
+    }
+    .sev-card {
+      flex: 1 1 310px;
+      min-width: 300px;
+      scroll-snap-align: start;
+      border-radius: 14px;
+      padding: 14px;
+      border: 1px solid var(--border);
+      background: #fff;
+    }
+    .sev-card.mild {
+      border-color: #9bc4ae;
+      background: #f3f9f5;
+    }
+    .sev-card.severe {
+      border-color: #f3b579;
+      background: #fff8f0;
+    }
+    .sev-card.suggested {
+      box-shadow: 0 0 0 2px rgba(45, 106, 79, 0.25);
+    }
+    .sev-card.severe.suggested {
+      box-shadow: 0 0 0 2px rgba(180, 83, 9, 0.28);
+    }
+    .sev-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 1.02rem;
+      margin-bottom: 10px;
+    }
+    .badge {
+      font-size: 0.76rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+      background: var(--accent);
+      color: #fff;
+    }
+    .sev-card.severe .badge { background: var(--warn); }
+
+    .guide-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 8px;
+      font-size: 0.9rem;
+    }
+    .guide-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      background: #fff;
+      border: 1px solid rgba(0, 0, 0, 0.06);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+    .g-ico { flex: 0 0 auto; }
+    .g-label { font-weight: 700; display: block; margin-bottom: 2px; }
+
+    .calc-box {
+      margin-top: 10px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+    }
+    .calc-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .calc-grid label {
+      display: flex;
+      flex-direction: column;
+      font-size: 0.78rem;
+      color: var(--muted);
+      gap: 3px;
+    }
+    .calc-grid input {
+      padding: 6px 8px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: 0.88rem;
+      width: 100%;
+    }
+    .calc-out {
+      margin-top: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
     .log-item {
       border-top: 1px solid var(--border);
       padding: 10px 0;
@@ -127,7 +302,7 @@
   <div class="app">
     <header>
       <h1>Bác Sĩ Vườn Đắk Lắk</h1>
-      <p>Hỗ trợ chẩn đoán bệnh lá cà phê, theo dõi thời tiết &amp; nhật ký vườn</p>
+      <p>Chẩn đoán bệnh lá cà phê, phác đồ thuốc nhẹ/nặng, thời tiết & nhật ký</p>
     </header>
 
     <div id="fatal-box"></div>
@@ -140,15 +315,92 @@
 
     <section id="panel-diag" class="panel active">
       <div class="card">
-        <span id="model-status" class="status warn">Đang kiểm tra mô hình AI...</span>
-        <div class="row">
-          <input id="img-input" type="file" accept="image/*" />
+        <div class="row" style="margin-top:0; justify-content:space-between;">
+          <span id="model-status" class="status warn">Đang kiểm tra mô hình AI...</span>
           <button id="demo-btn" class="btn secondary" type="button">▶ Thử mẫu Demo</button>
         </div>
+
+        <!-- 2 khung chính khi mở tab Chẩn đoán -->
+        <div class="input-grid">
+          <div id="cam-box-trigger" class="pick-box" role="button" tabindex="0">
+            <span class="pick-ico" aria-hidden="true">📷</span>
+            <div class="pick-title">Chụp hình lá</div>
+            <div class="pick-sub">Mở camera chụp trực tiếp tại vườn</div>
+          </div>
+
+          <div id="upload-box-trigger" class="pick-box" role="button" tabindex="0">
+            <span class="pick-ico" aria-hidden="true">📁</span>
+            <div class="pick-title">Tải ảnh lên</div>
+            <div id="file-name-label" class="pick-sub">Chọn ảnh JPG/PNG từ máy</div>
+          </div>
+        </div>
+
+        <input id="img-input" type="file" accept="image/*" style="display:none;" />
+        <input id="cam-fallback-input" type="file" accept="image/*" capture="environment" style="display:none;" />
+
+        <div id="cam-box" class="cam-box">
+          <video id="cam-video" autoplay playsinline muted></video>
+          <div class="row">
+            <button id="snap-btn" class="btn" type="button">📸 Chụp & Chẩn đoán</button>
+            <button id="close-cam-btn" class="btn secondary" type="button">Đóng camera</button>
+          </div>
+        </div>
+
         <img id="preview" class="preview" alt="Ảnh lá cà phê" />
-        <div id="diag-result" style="margin-top:12px; font-weight:600;"></div>
+
+        <div id="result-box" class="result-box">
+          <div id="diag-result" style="font-weight:700; font-size:1.05rem;"></div>
+          <div id="diag-hint" style="font-size:0.88rem; color:var(--muted); margin-top:4px;"></div>
+        </div>
+
+        <!-- Phần dưới: Hiện cả 2 mức Nhẹ & Nặng nên xài thuốc nào -->
+        <div id="severity-wrap" class="severity-wrap">
+          <div class="severity-head-bar">
+            <strong>🩺 Hướng dẫn theo mức độ bệnh (trượt ngang nếu trên màn hình nhỏ)</strong>
+            <span id="auto-sev-note" class="status warn"></span>
+          </div>
+
+          <div id="severity-grid" class="severity-grid">
+            <!-- Mức Nhẹ -->
+            <article id="card-mild" class="sev-card mild">
+              <div class="sev-title">
+                <span>🌱 Bệnh nhẹ</span>
+                <span id="badge-mild" class="badge" style="display:none;">Gợi ý theo AI</span>
+              </div>
+              <ul id="mild-list" class="guide-list"></ul>
+              <div class="calc-box">
+                <div style="font-weight:700; font-size:0.86rem;">🧮 Tính nhanh thuốc mức nhẹ</div>
+                <div class="calc-grid">
+                  <label>🌳 Cây<input id="mild-trees" type="number" min="1" value="100" /></label>
+                  <label>🛢️ Bình (L)<input id="mild-tank" type="number" min="1" value="20" /></label>
+                  <label>⚖️ ml/g / 20L<input id="mild-dose" type="number" min="0" step="5" value="20" /></label>
+                </div>
+                <div id="mild-calc-out" class="calc-out"></div>
+              </div>
+            </article>
+
+            <!-- Mức Nặng -->
+            <article id="card-severe" class="sev-card severe">
+              <div class="sev-title">
+                <span>🔥 Bệnh nặng</span>
+                <span id="badge-severe" class="badge" style="display:none;">Gợi ý theo AI</span>
+              </div>
+              <ul id="severe-list" class="guide-list"></ul>
+              <div class="calc-box">
+                <div style="font-weight:700; font-size:0.86rem;">🧮 Tính nhanh thuốc mức nặng</div>
+                <div class="calc-grid">
+                  <label>🌳 Cây<input id="sev-trees" type="number" min="1" value="100" /></label>
+                  <label>🛢️ Bình (L)<input id="sev-tank" type="number" min="1" value="20" /></label>
+                  <label>⚖️ ml/g / 20L<input id="sev-dose" type="number" min="0" step="5" value="35" /></label>
+                </div>
+                <div id="sev-calc-out" class="calc-out"></div>
+              </div>
+            </article>
+          </div>
+        </div>
+
         <div class="row">
-          <button id="save-log-btn" class="btn" type="button" disabled>Lưu vào Nhật ký</button>
+          <button id="save-log-btn" class="btn" type="button" disabled>💾 Lưu vào Nhật ký</button>
         </div>
       </div>
     </section>
@@ -183,8 +435,92 @@
       "Thán thư / Cháy lá"
     ];
 
+    const TREATMENT_DB = {
+      "Rỉ sắt cà phê": {
+        mild: {
+          dose20L: 25,
+          items: [
+            ["💊", "Thuốc nên dùng", "Gốc đồng phòng ngừa hoặc Triazole liều thấp đăng ký cho rỉ sắt cà phê."],
+            ["🧪", "Cách pha", "Hòa tan 25 ml/g trong 1–2 L nước trước, đổ vào bình 20L, khuấy đều; không trộn nhiều loại lạ."],
+            ["🚿", "Cách phun", "Phun ướt đều mặt dưới lá vào sáng sớm/chiều mát, tránh trước mưa lớn."],
+            ["📋", "Theo dõi", "Chụp lại cùng 1 cành sau 7–10 ngày; nếu lan rộng thì chuyển sang mức Nặng."]
+          ]
+        },
+        severe: {
+          dose20L: 35,
+          items: [
+            ["💊", "Thuốc nên dùng", "Thuốc lưu dẫn hoặc phối hợp Triazole + Strobilurin đúng nhãn; tỉa cành bệnh nặng trước."],
+            ["🧪", "Cách pha", "Đong theo liều cao nhất ghi trên nhãn (không vượt liều), thêm chất bám dính nếu nhãn cho phép."],
+            ["🚿", "Cách phun", "Xịt kỹ cả mặt dưới lá và tán trong ẩm thấp; mang đầy đủ bảo hộ."],
+            ["📋", "Theo dõi", "Kiểm tra sau 5–7 ngày; nếu phun nhắc lại thì đổi nhóm hoạt chất tránh kháng thuốc."]
+          ]
+        }
+      },
+      "Đốm mắt cua": {
+        mild: {
+          dose20L: 20,
+          items: [
+            ["💊", "Thuốc nên dùng", "Thuốc nấm phổ rộng đăng ký cho cà phê, cân bằng đạm/kali."],
+            ["🧪", "Cách pha", "Hòa tan trong ca nhỏ rồi đổ vào bình 20L, lắc đều trước khi phun."],
+            ["🚿", "Cách phun", "Phun phủ đều lá non và lá bánh tẻ, giữ tán thông thoáng."],
+            ["📋", "Theo dõi", "Kiểm tra sau 10 ngày xem viền nâu/tâm trắng có mở rộng thêm không."]
+          ]
+        },
+        severe: {
+          dose20L: 30,
+          items: [
+            ["💊", "Thuốc nên dùng", "Thuốc nấm lưu dẫn đặc trị theo nhãn; thu gom lá rụng đưa khỏi vườn."],
+            ["🧪", "Cách pha", "Chia đều thuốc cho từng bình theo số lượng tính được, khuấy liên tục."],
+            ["🚿", "Cách phun", "Phun kỹ cả mặt trên lẫn mặt dưới, ưu tiên vùng trũng ẩm cao."],
+            ["📋", "Theo dõi", "Đánh giá lại sau 7–10 ngày và lưu ảnh vào Nhật ký."]
+          ]
+        }
+      },
+      "Thán thư / Cháy lá": {
+        mild: {
+          dose20L: 25,
+          items: [
+            ["💊", "Thuốc nên dùng", "Thuốc đặc trị thán thư liều chuẩn trên nhãn; cắt đầu cành khô."],
+            ["🧪", "Cách pha", "Hòa tan hoàn toàn trước khi đổ đầy bình; không pha chung phân bón lá chưa rõ tương thích."],
+            ["🚿", "Cách phun", "Phun đều vùng chóp lá và cành mang quả/lá bị cháy lúc trời mát."],
+            ["📋", "Theo dõi", "Kiểm tra sau 7 ngày xem vết cháy có khô mép và ngừng lan không."]
+          ]
+        },
+        severe: {
+          dose20L: 35,
+          items: [
+            ["💊", "Thuốc nên dùng", "Cắt bỏ cành/lá khô tiêu hủy; dùng thuốc đặc trị thán thư luân phiên hoạt chất."],
+            ["🧪", "Cách pha", "Tuân thủ nghiêm liều và thời gian cách ly trên nhãn, đeo bảo hộ đầy đủ."],
+            ["🚿", "Cách phun", "Phun ướt đẫm tán nhưng không chảy đọng thành vũng; cách ly khu vực vừa phun."],
+            ["📋", "Theo dõi", "Theo dõi sau 5–7 ngày, đối chiếu mưa ẩm ở tab Thời tiết."]
+          ]
+        }
+      },
+      "Lá khỏe mạnh": {
+        mild: {
+          dose20L: 0,
+          items: [
+            ["🌿", "Thuốc nên dùng", "Chưa cần phun thuốc hóa học; duy trì dinh dưỡng cân đối."],
+            ["🧪", "Cách pha", "Không cần pha thuốc trị bệnh."],
+            ["🚿", "Cách phun", "Chỉ tỉa cành vượt, giữ vườn thông thoáng."],
+            ["📋", "Theo dõi", "Kiểm tra định kỳ 2 tuần/lần hoặc sau đợt mưa kéo dài."]
+          ]
+        },
+        severe: {
+          dose20L: 0,
+          items: [
+            ["🔍", "Thuốc nên dùng", "Chưa cần phun hóa chất; kiểm tra rễ, tuyến trùng hoặc rệp sáp nếu cây héo."],
+            ["🧪", "Cách pha", "Không cần pha thuốc trị bệnh."],
+            ["🚿", "Cách phun", "Kiểm tra thoát nước quanh gốc, chụp ảnh rõ nét hơn nếu cần."],
+            ["📋", "Theo dõi", "Theo dõi lại sau 3–5 ngày và lưu vào Nhật ký."]
+          ]
+        }
+      }
+    };
+
     let model = null;
     let lastPrediction = null;
+    let camStream = null;
 
     function showFatal(msg) {
       const box = document.getElementById("fatal-box");
@@ -210,6 +546,126 @@
       });
     });
 
+    function fillGuideList(elId, rows) {
+      const el = document.getElementById(elId);
+      el.innerHTML = rows
+        .map(([ico, title, text]) =>
+          `<li><span class="g-ico" aria-hidden="true">${ico}</span><div><span class="g-label">${title}</span><span>${text}</span></div></li>`
+        )
+        .join("");
+    }
+
+    function calcSide(prefix) {
+      const trees = Math.max(1, Number(document.getElementById(prefix + "-trees").value) || 0);
+      const tank = Math.max(1, Number(document.getElementById(prefix + "-tank").value) || 20);
+      const dose = Math.max(0, Number(document.getElementById(prefix + "-dose").value) || 0);
+      const water = trees * 2; // ước tính 2L/cây
+      const tanks = Math.ceil(water / tank);
+      const totalDose = (water / 20) * dose;
+      document.getElementById(prefix + "-calc-out").textContent =
+        `≈ ${water.toFixed(0)}L (${tanks} bình ${tank}L) • ${totalDose.toFixed(0)} ml/g`;
+    }
+
+    ["mild", "sev"].forEach((p) => {
+      ["trees", "tank", "dose"].forEach((f) => {
+        document.getElementById(p + "-" + f).addEventListener("input", () => calcSide(p));
+      });
+    });
+
+    function renderTreatmentBoth(label, confNum) {
+      const data = TREATMENT_DB[label] || TREATMENT_DB["Rỉ sắt cà phê"];
+      const isSevereSuggested = label !== "Lá khỏe mạnh" && confNum >= 85;
+
+      fillGuideList("mild-list", data.mild.items);
+      fillGuideList("severe-list", data.severe.items);
+
+      document.getElementById("mild-dose").value = data.mild.dose20L;
+      document.getElementById("sev-dose").value = data.severe.dose20L;
+      calcSide("mild");
+      calcSide("sev");
+
+      const mildCard = document.getElementById("card-mild");
+      const sevCard = document.getElementById("card-severe");
+      mildCard.classList.toggle("suggested", !isSevereSuggested);
+      sevCard.classList.toggle("suggested", isSevereSuggested);
+      document.getElementById("badge-mild").style.display = !isSevereSuggested ? "inline-block" : "none";
+      document.getElementById("badge-severe").style.display = isSevereSuggested ? "inline-block" : "none";
+
+      const noteEl = document.getElementById("auto-sev-note");
+      noteEl.className = isSevereSuggested ? "status warn" : "status";
+      noteEl.textContent = label === "Lá khỏe mạnh"
+        ? "Ưu tiên: Chăm sóc nhẹ"
+        : (isSevereSuggested ? "AI gợi ý: Mức nặng (đối chiếu thực tế vườn)" : "AI gợi ý: Mức nhẹ (đối chiếu thực tế vườn)");
+
+      document.getElementById("severity-wrap").style.display = "block";
+    }
+
+    function stopCamera() {
+      if (camStream) {
+        camStream.getTracks().forEach((t) => t.stop());
+        camStream = null;
+      }
+      document.getElementById("cam-box").style.display = "none";
+    }
+
+    async function openCamera() {
+      const camBox = document.getElementById("cam-box");
+      const video = document.getElementById("cam-video");
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        document.getElementById("cam-fallback-input").click();
+        return;
+      }
+      try {
+        stopCamera();
+        camStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: "environment" } },
+          audio: false
+        });
+        video.srcObject = camStream;
+        camBox.style.display = "block";
+      } catch {
+        document.getElementById("cam-fallback-input").click();
+      }
+    }
+
+    document.getElementById("cam-box-trigger").addEventListener("click", openCamera);
+    document.getElementById("close-cam-btn").addEventListener("click", stopCamera);
+
+    document.getElementById("snap-btn").addEventListener("click", () => {
+      const video = document.getElementById("cam-video");
+      if (!video.videoWidth) return;
+      const canvas = document.createElement("canvas");
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      canvas.getContext("2d").drawImage(video, 0, 0);
+      const url = canvas.toDataURL("image/jpeg", 0.92);
+      stopCamera();
+
+      const img = document.getElementById("preview");
+      img.src = url;
+      img.style.display = "block";
+      document.getElementById("file-name-label").textContent = "Ảnh chụp từ camera";
+      img.onload = () => runDiagnosis(img);
+    });
+
+    document.getElementById("upload-box-trigger").addEventListener("click", () => {
+      stopCamera();
+      document.getElementById("img-input").click();
+    });
+
+    function handleFileSelect(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      document.getElementById("file-name-label").textContent = file.name;
+      const img = document.getElementById("preview");
+      img.src = URL.createObjectURL(file);
+      img.style.display = "block";
+      img.onload = () => runDiagnosis(img);
+    }
+
+    document.getElementById("img-input").addEventListener("change", handleFileSelect);
+    document.getElementById("cam-fallback-input").addEventListener("change", handleFileSelect);
+
     async function loadModel() {
       const statusEl = document.getElementById("model-status");
       if (typeof tf === "undefined" || !tf.loadLayersModel) {
@@ -229,17 +685,22 @@
     }
 
     async function runDiagnosis(imgEl) {
+      const box = document.getElementById("result-box");
       const outEl = document.getElementById("diag-result");
+      const hintEl = document.getElementById("diag-hint");
       const saveBtn = document.getElementById("save-log-btn");
+      box.style.display = "block";
+
       if (!model) {
         outEl.textContent = "Mô hình chưa sẵn sàng để chẩn đoán.";
         return;
       }
       outEl.textContent = "Đang phân tích ảnh...";
+      hintEl.textContent = "";
       try {
-        const inputShape = (model.inputs && model.inputs[0] && model.inputs[0].shape) || [null, 224, 224, 3];
-        const h = inputShape[1] || 224;
-        const w = inputShape[2] || 224;
+        const shape = (model.inputs && model.inputs[0] && model.inputs[0].shape) || [null, 224, 224, 3];
+        const h = shape[1] || 224;
+        const w = shape[2] || 224;
 
         const probs = await tf.tidy(() => {
           const tensor = tf.browser.fromPixels(imgEl)
@@ -256,13 +717,19 @@
           if (probs[i] > probs[bestIdx]) bestIdx = i;
         }
         const label = LABELS[bestIdx] || ("Nhóm #" + bestIdx);
-        const conf = ((probs[bestIdx] || 0) * 100).toFixed(1);
+        const confNum = (probs[bestIdx] || 0) * 100;
+        const conf = confNum.toFixed(1);
+        const sevText = label === "Lá khỏe mạnh" ? "Bình thường" : (confNum >= 85 ? "Nặng (gợi ý)" : "Nhẹ (gợi ý)");
+
         lastPrediction = {
           time: new Date().toLocaleString("vi-VN"),
           label,
-          conf
+          conf,
+          severity: sevText
         };
-        outEl.textContent = `Kết quả: ${label} (độ tin cậy ${conf}%)`;
+        outEl.textContent = `Kết quả: ${label} — Độ tin cậy ${conf}%`;
+        hintEl.textContent = "Xem cả 2 khung Bệnh nhẹ & Bệnh nặng bên dưới để đối chiếu thuốc, cách pha và cách phun.";
+        renderTreatmentBoth(label, confNum);
         saveBtn.disabled = false;
       } catch (err) {
         outEl.textContent = "Lỗi khi dự đoán: " + (err && err.message ? err.message : err);
@@ -283,19 +750,12 @@
       return c.toDataURL("image/png");
     }
 
-    document.getElementById("img-input").addEventListener("change", (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      const img = document.getElementById("preview");
-      img.src = URL.createObjectURL(file);
-      img.style.display = "block";
-      img.onload = () => runDiagnosis(img);
-    });
-
     document.getElementById("demo-btn").addEventListener("click", () => {
+      stopCamera();
       const img = document.getElementById("preview");
       img.src = drawDemoCanvas();
       img.style.display = "block";
+      document.getElementById("file-name-label").textContent = "Mẫu Demo";
       img.onload = () => runDiagnosis(img);
     });
 
@@ -315,7 +775,7 @@
         return;
       }
       box.innerHTML = logs
-        .map((item) => `<div class="log-item"><strong>${item.label}</strong> (${item.conf}%) — <span style="color:var(--muted)">${item.time}</span></div>`)
+        .map((item) => `<div class="log-item"><strong>${item.label}</strong> (${item.conf}% • ${item.severity || ""}) — <span style="color:var(--muted)">${item.time}</span></div>`)
         .join("");
     }
 
@@ -337,7 +797,7 @@
       const out = document.getElementById("weather-out");
       out.textContent = "Đang tải dữ liệu Open-Meteo (Buôn Ma Thuột / Đắk Lắk)...";
       try {
-        const url = "https://api.open-meteo.com/v1/forecast?latitude=12.6667&longitude=108.05&current=temperature_2m,relative_humidity_2m,precipitation&timezone=Asia%2FBangkok";
+        const url = "https://api.open-meteo.com/v1/forecast?latitude=12.6667&longitude=108.05¤t=temperature_2m,relative_humidity_2m,precipitation&timezone=Asia%2FBangkok";
         const res = await fetch(url);
         const data = await res.json();
         const cur = data.current || {};
